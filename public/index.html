@@ -246,6 +246,15 @@ textarea.notebody{width:100%;min-height:46vh;font:inherit;font-size:16px;line-he
  .sec{padding:12px;margin-top:10px}
 }
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-size:13px}.stack td:empty{display:none}tbody tr[style*="--c"] td:first-child{box-shadow:none}.stack tr[style*="--c"]{box-shadow:inset 4px 0 0 var(--c);padding-left:10px}}
+/* phone forms: full screen (kept last so it wins) */
+@media(max-width:600px){
+ .ov{padding:0!important;align-items:flex-start!important}
+ .modal{width:100%;min-height:100%;border-radius:0!important;padding:max(12px,env(safe-area-inset-top)) 14px 0!important;box-shadow:none}
+ .modal h2{font-size:22px}
+ .modal .sec{padding:12px;margin-top:10px;border-radius:12px}
+ .modal .field input,.modal .field select,.modal .field textarea{min-height:48px}
+ .foot{margin:16px -14px 0!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -673,27 +682,28 @@ function drawForm(){
    <label class="field">${blk?'From':'Check-in'}<input type="date" id="f_checkIn" value="${esc(d.checkIn)}"></label>
    <label class="field">${blk?'Until (free again on)':'Check-out'}<input type="date" id="f_checkOut" value="${esc(d.checkOut)}"></label></div>
    ${blk?`<label class="field" style="margin-top:12px">Reason (optional)<input id="f_guest" value="${esc(d.guest)}" placeholder="e.g. Family visit, repairs, Airbnb booking"></label>`:''}
+   ${blk?'':`<div class="chips" style="margin-top:10px" id="nightChips"><span class="note" style="align-self:center;margin-right:2px">Nights:</span>${[1,2,3,4,5,7].map(n=>`<button class="chip ${nightsBetween(d.checkIn,d.checkOut)===n?'on':''}" data-nights="${n}">${n}</button>`).join('')}</div>`}
    <div id="warns">${warnHtml()}</div></div>
   ${blk?'':`<div class="sec s-guest"><h4><span class="dot" style="background:#1f8a83"></span>Guest</h4><div class="grid2">
-   <label class="field">Name<input id="f_guest" value="${esc(d.guest)}" autocomplete="off" list="guestList"></label>
-   <label class="field">House guests (overnight)${prop(d.propertyId)?.maxGuests?` · max ${esc(prop(d.propertyId).maxGuests)}`:""}<input type="number" min="0" id="f_guests" value="${esc(d.guests)}"></label>
-   <label class="field">Phone<input type="tel" id="f_phone" value="${esc(d.phone)}"></label>
-   <label class="field">Email<input type="email" id="f_email" value="${esc(d.email)}"></label>
+   <label class="field">Name<input id="f_guest" value="${esc(d.guest)}" autocomplete="off" list="guestList" autocapitalize="words" enterkeyhint="next"></label>
+   <label class="field">House guests (overnight)${prop(d.propertyId)?.maxGuests?` · max ${esc(prop(d.propertyId).maxGuests)}`:""}<input type="number" inputmode="decimal" min="0" id="f_guests" value="${esc(d.guests)}"></label>
+   <label class="field">Phone<input type="tel" id="f_phone" value="${esc(d.phone)}" inputmode="tel" autocomplete="tel" placeholder="+1 (972) 555-0142" enterkeyhint="next"></label>
+   <label class="field">Email<input type="email" id="f_email" value="${esc(d.email)}" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name@example.com" enterkeyhint="next"></label>
    <label class="field">How they found you<select id="f_source">${SOURCES.map(x=>`<option ${x===d.source?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
    <datalist id="guestList">${[...new Set(S.bookings.map(b=>b.guest).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>
   <div class="sec s-hall" id="hallSec"><h4><span class="dot" style="background:var(--hall)"></span>Event hall</h4>
    <label class="tgl"><input type="checkbox" id="hallOn" ${d.hallOn?'checked':''}> Guest is also booking the event hall</label>
    ${d.hallOn?`<p class="note" style="margin:6px 0">Tap the day(s) they'll use the hall:</p><div class="chips" id="hallDays">${stayDays(d).map(x=>`<button class="chip hd ${(d.hallDays||[]).includes(x)?'on':''}" data-hd="${x}">${esc(fmtWD(x))}</button>`).join('')}</div>
-   <div class="grid3" style="margin-top:12px"><label class="field">Hall price per day ($)<input type="number" min="0" id="f_hallRate" value="${esc(d.hallRate)}"></label>
+   <div class="grid3" style="margin-top:12px"><label class="field">Hall price per day ($)<input type="number" inputmode="decimal" min="0" id="f_hallRate" value="${esc(d.hallRate)}"></label>
    <label class="field">Event type<input id="f_hallEvent" value="${esc(d.hallEvent)}" placeholder="Birthday, wedding, reunion…" list="evList"></label>
-   <label class="field">Event guests${prop(d.propertyId)?.hallMax?` · up to ${esc(prop(d.propertyId).hallMax)}`:""}<input type="number" min="0" id="f_hallGuests" value="${esc(d.hallGuests||'')}"></label></div>
+   <label class="field">Event guests${prop(d.propertyId)?.hallMax?` · up to ${esc(prop(d.propertyId).hallMax)}`:""}<input type="number" inputmode="decimal" min="0" id="f_hallGuests" value="${esc(d.hallGuests||'')}"></label></div>
    <datalist id="evList"><option value="Birthday party"><option value="Wedding"><option value="Wedding reception"><option value="Baby shower"><option value="Family reunion"><option value="Corporate event"></datalist>`:''}</div>
   <div class="sec s-price"><h4><span class="dot" style="background:var(--hold)"></span>Price</h4><div class="grid3">
-   <label class="field">House · per night ($)<input type="number" min="0" id="f_rate" value="${esc(d.rate)}"></label>
-   <label class="field">Cleaning fee ($)<input type="number" min="0" id="f_cleaning" value="${esc(d.cleaning)}"></label>
-   <label class="field">Security deposit · refundable ($)<input type="number" min="0" id="f_deposit" value="${esc(d.deposit)}"></label>
-   <label class="field">Other fees ($)<input type="number" min="0" id="f_otherFees" value="${esc(d.otherFees)}"></label>
-   <label class="field">Discount ($)<input type="number" min="0" id="f_discount" value="${esc(d.discount)}"></label></div>
+   <label class="field">House · per night ($)<input type="number" inputmode="decimal" min="0" id="f_rate" value="${esc(d.rate)}"></label>
+   <label class="field">Cleaning fee ($)<input type="number" inputmode="decimal" min="0" id="f_cleaning" value="${esc(d.cleaning)}"></label>
+   <label class="field">Security deposit · refundable ($)<input type="number" inputmode="decimal" min="0" id="f_deposit" value="${esc(d.deposit)}"></label>
+   <label class="field">Other fees ($)<input type="number" inputmode="decimal" min="0" id="f_otherFees" value="${esc(d.otherFees)}"></label>
+   <label class="field">Discount ($)<input type="number" inputmode="decimal" min="0" id="f_discount" value="${esc(d.discount)}"></label></div>
    <p class="note" style="margin:8px 0 0">Event hall price per day is set in the pink Event hall section above.</p>
    <div class="sum" id="sum">${sumHtml()}</div></div>
   <div class="sec s-pay" id="paySec"><h4><span class="dot" style="background:var(--paid)"></span>Payments &amp; balance</h4><div id="pays">${payRows()}</div>
@@ -708,13 +718,13 @@ function drawForm(){
    <div style="margin-top:12px" id="conFiles">${conFiles()}</div>
    ${assets?`<label class="upl">+ Attach signed contract (PDF)<input type="file" id="conUp" accept="application/pdf,image/*"></label> <span class="note" id="conMsg"></span>`:'<p class="note" style="margin:0">Attaching files works when you open this page signed in on claude.ai.</p>'}</div>`}
   <div class="sec s-note"><h4><span class="dot" style="background:var(--block)"></span>Notes</h4><label class="field"><textarea id="f_notes" rows="3" placeholder="Door code, pets, event plans, special requests…" aria-label="Notes">${esc(d.notes)}</textarea></label></div>
-  <div class="foot"><div>${isNew?'':`<button class="btn danger" id="del">${delArm?'Tap again to delete':'Delete'}</button>`}${blk?'':'<button class="btn" id="msg">Copy message</button>'}</div>
+  <div class="foot"><div>${isNew?'':`<button class="btn danger" id="del">${delArm?'Tap again to delete':'Delete'}</button>`}${blk||isPhone()?'':'<button class="btn" id="msg">Copy message</button>'}</div>
   <div><button class="btn" id="cancel">Close</button><button class="btn pri" id="saveB">${isNew?(blk?'Block these dates':'Save booking'):'Save changes'}</button></div></div><div id="msgOut"></div>`;
 }
 function conFiles(){return(draft.contractFiles||[]).map((f,i)=>`<div class="file"><span class="dot" style="background:var(--paid)"></span><a href="/files/${encodeURIComponent(f.id)}" target="_blank" rel="noopener">${esc(f.name||'Contract')}</a><span class="note">${esc(fmtD(f.date))}</span><button class="btn small danger" data-cfrm="${i}" aria-label="Remove file">✕</button></div>`).join('')}
 function payRows(){return(draft.payments||[]).map((p,i)=>`<div class="pay" data-i="${i}">
   <label class="field">Date<input type="date" data-k="date" value="${esc(p.date)}"></label>
-  <label class="field">Amount ($)<input type="number" min="0" step="0.01" data-k="amount" value="${esc(p.amount)}"></label>
+  <label class="field">Amount ($)<input type="number" inputmode="decimal" min="0" step="0.01" data-k="amount" value="${esc(p.amount)}"></label>
   <label class="field">Method<select data-k="method">${METHODS.map(m=>`<option ${m===p.method?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
   <button class="btn small danger" data-rm="${i}" aria-label="Remove payment">✕</button></div>`).join('')||'<p class="note" style="margin:0 0 8px">No payments yet.</p>'}
 function refresh(){if(draft&&draft._btext==null)refreshBMsg();if($('#sum'))$('#sum').innerHTML=sumHtml();if($('#bal'))$('#bal').innerHTML=balHtml();$('#warns').innerHTML=warnHtml();$('#modal').style.setProperty('--mc',look(draft).c)}
@@ -737,10 +747,10 @@ function drawTour(){
    <label class="field">Date<input type="date" id="t_date" value="${esc(t.date)}"></label>
    <label class="field">Time<input type="time" id="t_time" value="${esc(t.time)}" step="900"></label></div></div>
   <div class="sec s-guest"><h4><span class="dot" style="background:#1f8a83"></span>Visitor</h4><div class="grid2">
-   <label class="field">Name<input id="t_name" value="${esc(t.name)}"></label>
-   <label class="field">People coming<input type="number" min="1" id="t_people" value="${esc(t.people)}"></label>
-   <label class="field">Phone<input type="tel" id="t_phone" value="${esc(t.phone)}"></label>
-   <label class="field">Email<input type="email" id="t_email" value="${esc(t.email)}"></label>
+   <label class="field">Name<input id="t_name" value="${esc(t.name)}" autocapitalize="words" autocomplete="off" enterkeyhint="next"></label>
+   <label class="field">People coming<input type="number" inputmode="decimal" min="1" id="t_people" value="${esc(t.people)}"></label>
+   <label class="field">Phone<input type="tel" id="t_phone" value="${esc(t.phone)}" inputmode="tel" autocomplete="tel" placeholder="+1 (972) 555-0142" enterkeyhint="next"></label>
+   <label class="field">Email<input type="email" id="t_email" value="${esc(t.email)}" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name@example.com" enterkeyhint="next"></label>
    <label class="field">Interested in<input id="t_interest" value="${esc(t.interest)}" placeholder="e.g. Weekend stay, wedding, birthday party" list="intList"></label>
    <label class="field">Their event / stay date<input type="date" id="t_eventDate" value="${esc(t.eventDate)}"></label></div>
    <datalist id="intList"><option value="Weekend stay"><option value="Wedding"><option value="Birthday party"><option value="Baby shower"><option value="Corporate event"><option value="Family reunion"></datalist></div>
@@ -827,6 +837,18 @@ function guestMsgSection(b){
 function refreshBMsg(){const sec=$('#bmsgSec');if(!sec||!draft)return;const ta=$('#bmsgTxt');const at=ta&&document.activeElement===ta;const pos=ta?ta.selectionStart:0;
   sec.outerHTML=guestMsgSection(draft);if(at){const n=$('#bmsgTxt');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
 
+/* ---------- phone number formatting ---------- */
+function fmtPhone(v,final){v=String(v||'');let raw=v.trim();if(!raw)return'';const lp=raw.lastIndexOf('+');if(lp>0)raw=raw.slice(lp);
+  let d=raw.replace(/\D/g,'');
+  if(raw.startsWith('+')&&!d.startsWith('1'))return raw; /* other countries: leave as typed */
+  if(d.startsWith('1'))d=d.slice(1);
+  if(final&&!d)return'';
+  if(d.length>10)return raw; /* too long to be a US number: leave it */
+  let o='+1 ';if(!d)return o;
+  o+='('+d.slice(0,3);if(d.length>=3)o+=') '+d.slice(3,6);if(d.length>=6)o+='-'+d.slice(6,10);
+  return o}
+const PHONE_IDS=['f_phone','t_phone'];
+
 /* ---------- property form ---------- */
 function openProp(id){const p=id?S.properties.find(x=>x.id===id):null;
   pdraft=p?{...p,templates:JSON.parse(JSON.stringify(Array.isArray(p.templates)&&p.templates.length?p.templates:DEFAULT_TEMPLATES))}:{templates:JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),id:uid(),name:'',address:'',rate:0,cleaning:0,taxPct:0,maxGuests:'',color:PCOLORS[S.properties.length%PCOLORS.length]};draft=null;tdraft=null;delArm=false;drawProp();$('#ov').classList.add('on')}
@@ -835,12 +857,12 @@ function drawProp(){const p=pdraft,isNew=!S.properties.some(x=>x.id===p.id);
   $('#modal').innerHTML=`<h2>${isNew?'Add property':esc(p.name)}</h2>
   <div class="sec grid2"><label class="field">Name<input id="p_name" value="${esc(p.name)}" placeholder="e.g. Ranch House"></label>
   <label class="field">Address (shown in guest message)<input id="p_address" value="${esc(p.address)}"></label>
-  <label class="field">House · per night ($)<input type="number" id="p_rate" value="${esc(p.rate)}"></label>
-  <label class="field">Default cleaning fee ($)<input type="number" id="p_cleaning" value="${esc(p.cleaning)}"></label>
-  <label class="field">Event hall price per day ($)<input type="number" id="p_hallRate" value="${esc(p.hallRate||0)}"></label>
-  <label class="field">Security deposit · refundable ($)<input type="number" id="p_deposit" value="${esc(p.deposit??500)}"></label>
-  <label class="field">House: max overnight guests<input type="number" id="p_maxGuests" value="${esc(p.maxGuests)}"></label>
-  <label class="field">Event hall: max guests<input type="number" id="p_hallMax" value="${esc(p.hallMax||'')}"></label></div>
+  <label class="field">House · per night ($)<input type="number" inputmode="decimal" id="p_rate" value="${esc(p.rate)}"></label>
+  <label class="field">Default cleaning fee ($)<input type="number" inputmode="decimal" id="p_cleaning" value="${esc(p.cleaning)}"></label>
+  <label class="field">Event hall price per day ($)<input type="number" inputmode="decimal" id="p_hallRate" value="${esc(p.hallRate||0)}"></label>
+  <label class="field">Security deposit · refundable ($)<input type="number" inputmode="decimal" id="p_deposit" value="${esc(p.deposit??500)}"></label>
+  <label class="field">House: max overnight guests<input type="number" inputmode="decimal" id="p_maxGuests" value="${esc(p.maxGuests)}"></label>
+  <label class="field">Event hall: max guests<input type="number" inputmode="decimal" id="p_hallMax" value="${esc(p.hallMax||'')}"></label></div>
   <label class="field" style="margin-top:12px">Payment instructions (added to payment reminders)<textarea id="p_payInfo" rows="2" placeholder="e.g. You can pay by Zelle to (972) 555-0100 (Sahvana Ranch)">${esc(p.payInfo||'')}</textarea></label>
   <div class="sec s-msg"><h4><span class="dot" style="background:#1f8a83"></span>Guest message templates</h4>
   <p class="note" style="margin:0 0 10px">These appear as buttons on every booking. Write {name}, {checkin}, {checkout} or {hall} and they are filled in for each guest.</p>
@@ -1035,12 +1057,14 @@ $('#view').addEventListener('change',e=>{const id=e.target.id;if(id==='when')whe
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'){if(ndraft&&$('#n_text'))saveNote();else closeModal()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')){if(ndraft&&$('#n_text'))saveNote();else closeModal()}});
 $('#modal').addEventListener('input',e=>{
+  if(PHONE_IDS.includes(e.target.id)&&!(e.inputType||'').startsWith('delete')){const f=fmtPhone(e.target.value);if(f!==e.target.value){e.target.value=f;try{e.target.setSelectionRange(f.length,f.length)}catch(x){}}}
   if(ndraft&&$('#n_text')){if(e.target.id==='n_title')ndraft.title=e.target.value;if(e.target.id==='n_text')ndraft.text=e.target.value}
   const id=e.target.id||'';
   if(draft){
     if(id.startsWith('f_')){draft[id.slice(2)]=e.target.value;if(id==='f_phone'||id==='f_guest')delete draft._btext;
       if(id==='f_checkIn'&&draft.checkOut<=draft.checkIn){draft.checkOut=addDays(draft.checkIn,1);$('#f_checkOut').value=draft.checkOut}
       if((id==='f_checkIn'||id==='f_checkOut')&&draft.hallOn){const ok=stayDays(draft);draft.hallDays=(draft.hallDays||[]).filter(x=>ok.includes(x));const hd=$('#hallDays');if(hd)hd.innerHTML=ok.map(x=>`<button class="chip hd ${draft.hallDays.includes(x)?'on':''}" data-hd="${x}">${esc(fmtWD(x))}</button>`).join('')}
+      if(id==='f_checkIn'||id==='f_checkOut'){const nc=$('#nightChips');if(nc){const n=nightsBetween(draft.checkIn,draft.checkOut);for(const b of nc.querySelectorAll('[data-nights]'))b.classList.toggle('on',+b.dataset.nights===n)}}
       refresh()}
     const row=e.target.closest('.pay');if(row&&e.target.dataset.k){draft.payments[+row.dataset.i][e.target.dataset.k]=e.target.value;refresh()}
   }
@@ -1051,6 +1075,8 @@ $('#modal').addEventListener('input',e=>{
   if(pdraft&&id.startsWith('p_'))pdraft[id.slice(2)]=e.target.value;
   if(pdraft&&e.target.dataset&&e.target.dataset.ti!=null){const t=pdraft.templates[+e.target.dataset.ti];if(t)t[e.target.dataset.tk]=e.target.value}
 });
+$('#modal').addEventListener('focusin',e=>{if(PHONE_IDS.includes(e.target.id)&&!e.target.value.trim()){e.target.value='+1 ';setTimeout(()=>{try{e.target.setSelectionRange(3,3)}catch(x){}},0)}});
+$('#modal').addEventListener('focusout',e=>{if(!PHONE_IDS.includes(e.target.id))return;const f=fmtPhone(e.target.value,true);if(f!==e.target.value){e.target.value=f;e.target.dispatchEvent(new Event('input',{bubbles:true}))}});
 $('#modal').addEventListener('change',e=>{
   if(ndraft&&e.target.id==='n_pin'){ndraft.pinned=e.target.checked;return}
   if(imp&&e.target.id==='impFile'){const f=e.target.files&&e.target.files[0];if(f){const r=new FileReader();r.onload=()=>loadImport(String(r.result||''));r.readAsText(f)}return}
@@ -1092,6 +1118,7 @@ $('#modal').addEventListener('click',async e=>{
   if(t.dataset.new){const d=t.dataset.d;if(t.dataset.new==='tour')openTour(null,d);else openBooking(null,d,t.dataset.new==='block'?'blocked':null);return}
   if(draft){
     const isNew=!S.bookings.some(b=>b.id===draft.id);
+    if(t.dataset.nights){draft.checkOut=addDays(draft.checkIn,+t.dataset.nights);if(draft.hallOn){const ok=stayDays(draft);draft.hallDays=(draft.hallDays||[]).filter(x=>ok.includes(x))}drawForm();return}
     if(t.dataset.bmk){draft._bkind=t.dataset.bmk;delete draft._btext;refreshBMsg();return}
     if(t.dataset.st){draft.status=t.dataset.st;drawForm();return}
     if(t.dataset.cst){draft.contractStatus=t.dataset.cst;for(const c of document.querySelectorAll('#modal [data-cst]')){const on=c===t;c.classList.toggle('on',on);c.style.background=on?CST[c.dataset.cst].c:''}return}
