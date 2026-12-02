@@ -1308,9 +1308,9 @@ $('#modal').addEventListener('focusin',e=>{if(PHONE_IDS.includes(e.target.id)&&!
 $('#modal').addEventListener('focusout',e=>{if(!PHONE_IDS.includes(e.target.id))return;const f=fmtPhone(e.target.value,true);if(f!==e.target.value){e.target.value=f;e.target.dispatchEvent(new Event('input',{bubbles:true}))}});
 $('#modal').addEventListener('change',async e=>{
   if(vdraft&&e.target.id==='vVideos'){const files=[...(e.target.files||[])];if(!files.length||!assets)return;const msg=$('#vidMsg');let n=0,added=0,big=[];
-    for(const f of files){if(f.size>20*1024*1024){big.push(f.name||'video');continue}if(msg)msg.textContent=`Uploading ${++n}… (videos take a little longer)`;try{const r=await assets.upload(f);if(vdraft){vdraft.videos=vdraft.videos||[];vdraft.videos.push({id:r.id,name:f.name||'Video'});added++}}catch(x){toast('A video could not be uploaded')}}
+    for(const f of files){if(f.size>20*1024*1024){big.push(f.name||'video');continue}if(msg)msg.textContent=`Uploading ${++n}… (videos take a little longer)`;try{const r=await assets.upload(f);if(vdraft){vdraft.videos=vdraft.videos||[];vdraft.videos.push({id:r.id,name:f.name||'Video'});added++}}catch(x){toast('A video could not be uploaded — send it to Claude in chat instead')}}
     if(vdraft&&$('#v_title'))drawVenueEdit();
-    if(big.length){const m=$('#vidMsg');if(m)m.textContent=`Too big (over 20 MB): ${big.join(', ')}. Trim it on your phone, or send it to Claude to shrink.`}
+    if(big.length){const m=$('#vidMsg');const t=`${big.length===1?'This video is':'These videos are'} too big (over 20 MB). Send ${big.length===1?'it':'them'} to Claude in chat to shrink, or trim on your phone.`;if(m){m.textContent=t;m.style.color='#b42318';m.style.fontWeight='600'}toast(t)}
     if(added)toast('Videos added — tap Save');return}
   if(vdraft&&e.target.id==='hPhotos'){const files=[...(e.target.files||[])];if(!files.length||!assets)return;const msg=$('#hMsg');
     let n=0;for(const f of files){if(msg)msg.textContent=`Uploading ${++n} of ${files.length}…`;try{const small=await shrinkImage(f);const r=await assets.upload(small);if(vdraft){vdraft.housePhotos=vdraft.housePhotos||[];vdraft.housePhotos.push({id:r.id,name:small.name})}}catch(x){toast('A photo could not be uploaded')}}
