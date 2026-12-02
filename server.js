@@ -124,14 +124,67 @@ app.get('/logout', (req, res) => { setSession(res, req, '', 0); res.redirect('/l
 
 // everything below needs a valid session
 app.use((req, res, next) => {
-  if (OPEN.has(req.path) || validToken(getCookie(req, 'sr_session'))) return next();
+  if (OPEN.has(req.path) || req.path === '/venue' || req.path.startsWith('/venue/photo/') || validToken(getCookie(req, 'sr_session'))) return next();
   if (req.path.startsWith('/api/') || req.path.startsWith('/files/')) return res.status(401).json({ error: 'signed_out' });
   return res.redirect('/login');
 });
 
+const wrap = (fn) => (req, res) => fn(req, res).catch((e) => { console.error(e); res.status(500).json({ error: 'server_error' }); });
+
+/* ---------- public venue page (no login): only what the owners put in "Venue details" ---------- */
+const escH = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const okUrl = (u) => (/^https:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '');
+async function venueProperty() {
+  const { rows } = await pool.query("SELECT id, data FROM docs WHERE collection='properties' ORDER BY id");
+  return rows.find((r) => r.data.profile) || rows[0] || null;
+}
+app.get('/venue/photo/:id', wrap(async (req, res) => {
+  const p = await venueProperty();
+  const ids = new Set(((p && p.data.profile && p.data.profile.photos) || []).map((f) => String(f.id)));
+  if (!ids.has(req.params.id)) return res.status(404).send('Not found');
+  const { rows } = await pool.query('SELECT content_type, data FROM files WHERE id=$1', [req.params.id]);
+  if (!rows.length || !/^image\//.test(rows[0].content_type)) return res.status(404).send('Not found');
+  res.setHeader('Content-Type', rows[0].content_type);
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.send(rows[0].data);
+}));
+app.get('/venue', wrap(async (req, res) => {
+  const p = await venueProperty();
+  const origin = `${req.protocol}://${req.get('host')}`;
+  const d = (p && p.data) || {}; const v = d.profile || {};
+  const title = v.title || 'Sahvana Ranch';
+  const photos = (v.photos || []).map((f) => `/venue/photo/${encodeURIComponent(f.id)}`);
+  const inc = String(v.included || '').split('\n').map((x) => x.trim()).filter(Boolean);
+  const links = [['instagram', 'Instagram', '#c13584'], ['youtube', 'YouTube', '#e62117'], ['website', 'Website', '#1f8a83'], ['airbnb', 'Airbnb', '#e0565b']]
+    .map(([k, l, c]) => [okUrl((v.links || {})[k]), l, c]).filter(([u]) => u);
+  const city = String(d.address || '').split(',').slice(-2).join(',').trim();
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escH(title)}</title><meta name="description" content="${escH(v.tagline || '')}">
+<meta property="og:title" content="${escH(title)}"><meta property="og:description" content="${escH(v.tagline || '')}">${photos[0] ? `<meta property="og:image" content="${escH(origin + photos[0])}">` : ''}
+<link rel="icon" href="/icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;font:17px/1.6 Figtree,system-ui,sans-serif;color:#171a22;background:#fff}
+.w{max-width:1000px;margin:0 auto;padding:20px 18px 60px}h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:8px 0 6px;letter-spacing:-.02em}
+.tag{font-size:19px;color:#4a5163;margin:0 0 14px}.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:20px;margin:16px 0}
+.gal img{flex:none;width:min(88%,720px);height:clamp(240px,48vw,480px);object-fit:cover;border-radius:18px;scroll-snap-align:start}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}.facts span{padding:7px 14px;border-radius:999px;background:#f1f2f6;font-weight:600;font-size:15px}
+h2{font-size:23px;margin:30px 0 6px}p{white-space:pre-wrap;margin:0}ul{padding-left:22px;margin:6px 0}li{margin:4px 0}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}.links a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;color:#fff;font-weight:700;text-decoration:none}
+footer{margin-top:40px;color:#6b7280;font-size:14px}</style></head><body><div class="w">
+<h1>${escH(title)}</h1>${v.tagline ? `<p class="tag">${escH(v.tagline)}</p>` : ''}
+<div class="facts">${d.maxGuests ? `<span>House sleeps ${escH(d.maxGuests)}</span>` : ''}${d.hallMax ? `<span>Event hall up to ${escH(d.hallMax)} guests</span>` : ''}${city ? `<span>${escH(city)}</span>` : ''}</div>
+${photos.length ? `<div class="gal">${photos.map((u) => `<img src="${escH(u)}" alt="${escH(title)}" loading="lazy">`).join('')}</div>` : ''}
+${v.about ? `<p>${escH(v.about)}</p>` : ''}
+${v.house ? `<h2>The house</h2><p>${escH(v.house)}</p>` : ''}
+${v.hall ? `<h2>The event hall</h2><p>${escH(v.hall)}</p>` : ''}
+${inc.length ? `<h2>What's included</h2><ul>${inc.map((x) => `<li>${escH(x)}</li>`).join('')}</ul>` : ''}
+${links.length ? `<h2>See more</h2><div class="links">${links.map(([u, l, c]) => `<a href="${escH(u)}" target="_blank" rel="noopener" style="background:${c}">${l}</a>`).join('')}</div>` : ''}
+<footer>${escH(title)}${city ? ' · ' + escH(city) : ''}</footer></div></body></html>`);
+}));
+
 app.use(express.static(pub, { index: 'index.html', extensions: ['html'], maxAge: 0 }));
 
-const wrap = (fn) => (req, res) => fn(req, res).catch((e) => { console.error(e); res.status(500).json({ error: 'server_error' }); });
 
 /* ---------- data API ---------- */
 app.get('/api/data', wrap(async (_req, res) => {
