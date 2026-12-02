@@ -1104,7 +1104,7 @@ const LINKS=[['instagram','Instagram','#c13584'],['youtube','YouTube','#e62117']
 function venueShareMsg(P,v){
   const facts=[P.maxGuests?`• House sleeps up to ${P.maxGuests} guests`:'',P.hallMax?`• Event hall for up to ${P.hallMax} guests`:''].filter(Boolean);
   const inc=String(v.included||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>'• '+x);
-  const links=LINKS.filter(([k])=>safeUrl((v.links||{})[k])).map(([k,l])=>`${l}: ${(v.links||{})[k]}`);
+  const links=LINKS.filter(([k])=>safeUrl((v.links||{})[k])).map(([k,l])=>`${k==='airbnb'?'Detailed house photos (Airbnb)':k==='youtube'?'Video tour (YouTube)':l}: ${(v.links||{})[k]}`);
   return[`Hi! Thank you for your interest in ${v.title||'Sahvana Ranch'}.`,v.tagline||'',
     facts.length?facts.join('\n'):'',inc.length?`What's included:\n${inc.join('\n')}`:'',
     links.length?`See photos, videos and more:\n${links.join('\n')}`:'',P.address?`Location: ${P.address}`:'',
