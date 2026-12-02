@@ -140,13 +140,13 @@ async function venueProperty() {
 }
 app.get('/venue/photo/:id', wrap(async (req, res) => {
   const p = await venueProperty();
-  const ids = new Set(((p && p.data.profile && p.data.profile.photos) || []).map((f) => String(f.id)));
+  const pr = (p && p.data.profile) || {};
+  const ids = new Set([...(pr.photos || []), ...(pr.housePhotos || []), ...(pr.videos || [])].map((f) => String(f.id)));
   if (!ids.has(req.params.id)) return res.status(404).send('Not found');
   const { rows } = await pool.query('SELECT content_type, data FROM files WHERE id=$1', [req.params.id]);
-  if (!rows.length || !/^image\//.test(rows[0].content_type)) return res.status(404).send('Not found');
-  res.setHeader('Content-Type', rows[0].content_type);
+  if (!rows.length || !/^(image|video)\//.test(rows[0].content_type)) return res.status(404).send('Not found');
   res.setHeader('Cache-Control', 'public, max-age=86400');
-  res.send(rows[0].data);
+  sendBytes(req, res, rows[0].data, rows[0].content_type);
 }));
 app.get('/venue', wrap(async (req, res) => {
   const p = await venueProperty();
@@ -154,6 +154,8 @@ app.get('/venue', wrap(async (req, res) => {
   const d = (p && p.data) || {}; const v = d.profile || {};
   const title = v.title || 'Sahvana Ranch';
   const photos = (v.photos || []).map((f) => `/venue/photo/${encodeURIComponent(f.id)}`);
+  const housePhotos = (v.housePhotos || []).map((f) => `/venue/photo/${encodeURIComponent(f.id)}`);
+  const videos = (v.videos || []).map((f) => `/venue/photo/${encodeURIComponent(f.id)}`);
   const inc = String(v.included || '').split('\n').map((x) => x.trim()).filter(Boolean);
   const links = [['instagram', 'Instagram', '#c13584'], ['youtube', 'YouTube', '#e62117'], ['website', 'Website', '#1f8a83'], ['airbnb', 'Airbnb', '#e0565b']]
     .map(([k, l, c]) => [okUrl((v.links || {})[k]), l, c]).filter(([u]) => u);
@@ -171,15 +173,19 @@ app.get('/venue', wrap(async (req, res) => {
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}.facts span{padding:7px 14px;border-radius:999px;background:#f1f2f6;font-weight:600;font-size:15px}
 h2{font-size:23px;margin:30px 0 6px}p{white-space:pre-wrap;margin:0}ul{padding-left:22px;margin:6px 0}li{margin:4px 0}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}.links a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;color:#fff;font-weight:700;text-decoration:none}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:8px}.vids video{width:100%;aspect-ratio:16/9;background:#000;border-radius:16px}
+.galw{position:relative}.gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.94);font-size:28px;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.28);cursor:pointer;padding:0 0 4px}.gprev{left:10px}.gnext{right:10px}
 footer{margin-top:40px;color:#6b7280;font-size:14px}</style></head><body><div class="w">
 <h1>${escH(title)}</h1>${v.tagline ? `<p class="tag">${escH(v.tagline)}</p>` : ''}
 <div class="facts">${d.maxGuests ? `<span>House sleeps ${escH(d.maxGuests)}</span>` : ''}${d.hallMax ? `<span>Event hall up to ${escH(d.hallMax)} guests</span>` : ''}${city ? `<span>${escH(city)}</span>` : ''}</div>
-${photos.length ? `<div class="gal">${photos.map((u) => `<img src="${escH(u)}" alt="${escH(title)}" loading="lazy">`).join('')}</div>` : ''}
+${photos.length ? `<div class="galw"><div class="gal">${photos.map((u) => `<img src="${escH(u)}" alt="${escH(title)}" loading="lazy">`).join('')}</div>${photos.length > 1 ? '<button class="gnav gprev" aria-label="Previous photo">‹</button><button class="gnav gnext" aria-label="Next photo">›</button>' : ''}</div>` : ''}
 ${v.about ? `<p>${escH(v.about)}</p>` : ''}
-${v.house ? `<h2>The house</h2><p>${escH(v.house)}</p>` : ''}
+${v.house || housePhotos.length ? `<h2>The house</h2>${housePhotos.length ? `<div class="galw"><div class="gal">${housePhotos.map((u) => `<img src="${escH(u)}" alt="${escH(title)} house" loading="lazy">`).join('')}</div>${housePhotos.length > 1 ? '<button class="gnav gprev" aria-label="Previous photo">‹</button><button class="gnav gnext" aria-label="Next photo">›</button>' : ''}</div>` : ''}${v.house ? `<p>${escH(v.house)}</p>` : ''}` : ''}
 ${v.hall ? `<h2>The event hall</h2><p>${escH(v.hall)}</p>` : ''}
+${videos.length ? `<h2>Videos</h2><div class="vids">${videos.map((u) => `<video src="${escH(u)}#t=0.1" controls playsinline preload="metadata"></video>`).join('')}</div>` : ''}
 ${inc.length ? `<h2>What's included</h2><ul>${inc.map((x) => `<li>${escH(x)}</li>`).join('')}</ul>` : ''}
 ${links.length ? `<h2>See more</h2><div class="links">${links.map(([u, l, c]) => `<a href="${escH(u)}" target="_blank" rel="noopener" style="background:${c}">${l}</a>`).join('')}</div>` : ''}
+<script>document.addEventListener('click',function(e){var b=e.target.closest('.gnav');if(!b)return;var g=b.parentElement.querySelector('.gal'),w=(g.querySelector('img')||g).offsetWidth+10,d=b.classList.contains('gnext')?1:-1;if(d>0&&g.scrollLeft+g.clientWidth>=g.scrollWidth-4)g.scrollTo({left:0,behavior:'smooth'});else if(d<0&&g.scrollLeft<=2)g.scrollTo({left:g.scrollWidth,behavior:'smooth'});else g.scrollBy({left:d*w,behavior:'smooth'})})</script>
 <footer>${escH(title)}${city ? ' · ' + escH(city) : ''}</footer></div></body></html>`);
 }));
 
@@ -217,10 +223,23 @@ app.delete('/api/docs/:collection/:id', wrap(async (req, res) => {
 }));
 
 /* ---------- contract files ---------- */
-const FILE_TYPES = /^(application\/pdf|image\/(png|jpe?g|heic|heif|webp|gif))$/i;
+const FILE_TYPES = /^(application\/pdf|image\/(png|jpe?g|heic|heif|webp|gif)|video\/(mp4|quicktime|webm))$/i;
+/* send a stored file, honouring Range requests so videos play (iPhone Safari needs this) */
+function sendBytes(req, res, buf, type) {
+  res.setHeader('Content-Type', type);
+  res.setHeader('Accept-Ranges', 'bytes');
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+  if (!m || (!m[1] && !m[2])) return res.send(buf);
+  let start, end;
+  if (!m[1]) { start = Math.max(0, buf.length - Number(m[2])); end = buf.length - 1; }
+  else { start = Number(m[1]); end = m[2] ? Math.min(Number(m[2]), buf.length - 1) : buf.length - 1; }
+  if (start > end || start >= buf.length) { res.status(416).setHeader('Content-Range', `bytes */${buf.length}`); return res.end(); }
+  res.status(206).setHeader('Content-Range', `bytes ${start}-${end}/${buf.length}`);
+  return res.end(buf.subarray(start, end + 1));
+}
 app.post('/api/files', express.raw({ type: () => true, limit: '25mb' }), wrap(async (req, res) => {
   const type = String(req.headers['content-type'] || '').split(';')[0].trim();
-  if (!FILE_TYPES.test(type)) return res.status(400).json({ error: 'Only PDF or image files' });
+  if (!FILE_TYPES.test(type)) return res.status(400).json({ error: 'Only PDF, image or video files' });
   if (!req.body || !req.body.length) return res.status(400).json({ error: 'Empty file' });
   let name = 'contract';
   try { name = decodeURIComponent(String(req.headers['x-file-name'] || 'contract')).slice(0, 200); } catch {}
@@ -233,10 +252,9 @@ app.get('/files/:id', wrap(async (req, res) => {
   const { rows } = await pool.query('SELECT name, content_type, data FROM files WHERE id=$1', [req.params.id]);
   if (!rows.length) return res.status(404).send('Not found');
   const f = rows[0];
-  res.setHeader('Content-Type', f.content_type);
   res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(f.name)}`);
   res.setHeader('Cache-Control', 'private, max-age=3600');
-  res.send(f.data);
+  sendBytes(req, res, f.data, f.content_type);
 }));
 app.delete('/api/files/:id', wrap(async (req, res) => {
   await pool.query('DELETE FROM files WHERE id=$1', [req.params.id]);

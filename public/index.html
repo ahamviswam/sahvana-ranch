@@ -288,6 +288,19 @@ textarea.notebody{width:100%;min-height:46vh;font:inherit;font-size:16px;line-he
 .gal::-webkit-scrollbar{display:none}
 .gal img{flex:none;width:min(86%,560px);height:clamp(220px,38vw,380px);object-fit:cover;border-radius:18px;scroll-snap-align:start;box-shadow:var(--shadow)}
 .gal.one img{width:100%}
+.galw{position:relative}
+.gal img{cursor:zoom-in}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#171a22;font-size:28px;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.28);cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;padding:0 0 4px;margin:0}
+.gprev{left:10px}.gnext{right:10px}
+.gcount{position:absolute;right:14px;bottom:10px;background:rgba(0,0,0,.62);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;pointer-events:none}
+#lb{position:fixed;inset:0;z-index:9999;background:rgba(8,9,12,.94);display:none;align-items:center;justify-content:center}
+#lb.on{display:flex}#lb img{max-width:100vw;max-height:88vh;object-fit:contain;cursor:default}
+#lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 4px;margin:0}
+#lbx{top:14px;right:14px;font-size:22px!important;padding:0!important}#lbp{left:12px;top:50%;transform:translateY(-50%)}#lbn{right:12px;top:50%;transform:translateY(-50%)}
+#lbc{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:14px;font-weight:600}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:6px}
+.vids video{width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;object-fit:contain}
+.vidrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,#e3e6ee);border-radius:12px;margin-top:8px}.vidrow video{width:120px;height:68px;border-radius:8px;background:#000;object-fit:cover;flex:none}.vidrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .vfacts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .vfacts span{padding:7px 12px;border-radius:999px;background:var(--panel);font-weight:600;font-size:14px}
 .vsec{margin-top:18px}.vsec h3{font-size:19px;margin:0 0 6px}.vsec p{margin:0;white-space:pre-wrap}
@@ -1100,16 +1113,34 @@ function today(){
 }
 
 /* ---------- Venue (shareable details) ---------- */
-const LINKS=[['instagram','Instagram','#c13584'],['youtube','YouTube','#e62117'],['website','Website','#1f8a83'],['airbnb','Airbnb','#e0565b']];
+const LINKS=[['page','Photo page','#9e2f50'],['instagram','Instagram','#c13584'],['youtube','YouTube','#e62117'],['website','Website','#1f8a83'],['airbnb','Airbnb','#e0565b']];
 function venueShareMsg(P,v){
   const facts=[P.maxGuests?`• House sleeps up to ${P.maxGuests} guests`:'',P.hallMax?`• Event hall for up to ${P.hallMax} guests`:''].filter(Boolean);
   const inc=String(v.included||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>'• '+x);
-  const links=LINKS.filter(([k])=>safeUrl((v.links||{})[k])).map(([k,l])=>`${k==='airbnb'?'Detailed house photos (Airbnb)':k==='youtube'?'Video tour (YouTube)':l}: ${(v.links||{})[k]}`);
+  const links=LINKS.filter(([k])=>safeUrl((v.links||{})[k])).map(([k,l])=>`${k==='page'?'Photos & details':k==='airbnb'?'Detailed house photos (Airbnb)':k==='youtube'?'Video tour (YouTube)':l}: ${(v.links||{})[k]}`);
   return[`Hi! Thank you for your interest in ${v.title||'Sahvana Ranch'}.`,v.tagline||'',
     facts.length?facts.join('\n'):'',inc.length?`What's included:\n${inc.join('\n')}`:'',
     links.length?`See photos, videos and more:\n${links.join('\n')}`:'',P.address?`Location: ${P.address}`:'',
     'Let me know your dates and I can check availability!\n— Sahvana Ranch'].filter(Boolean).join('\n\n')}
 let vshare={phone:'',text:null};
+function galHtml(list,style){const n=list.length;return`<div class="galw"${style?` style="${style}"`:''}><div class="gal ${n===1?'one':''}">${list.map(f=>`<img src="${esc(fileUrl(f.id))}" alt="" loading="lazy">`).join('')}</div>${n>1?`<button class="gnav gprev" aria-label="Previous photo">‹</button><button class="gnav gnext" aria-label="Next photo">›</button><span class="gcount">1 / ${n}</span>`:''}</div>`}
+function galStep(g,dir){const imgs=[...g.querySelectorAll('img')];if(!imgs.length)return;const x=g.scrollLeft,gl=g.getBoundingClientRect().left;
+  let i=imgs.findIndex(im=>im.getBoundingClientRect().left-gl>=-4);if(i<0)i=imgs.length-1;
+  let j=i+dir;if(dir>0&&x+g.clientWidth>=g.scrollWidth-4)j=0;if(j<0)j=imgs.length-1;if(j>=imgs.length)j=0;
+  g.scrollTo({left:imgs[j].offsetLeft-imgs[0].offsetLeft,behavior:'smooth'})}
+document.addEventListener('scroll',e=>{const g=e.target;if(!g||!g.classList||!g.classList.contains('gal'))return;const c=g.parentElement.querySelector('.gcount');if(!c)return;
+  const imgs=[...g.querySelectorAll('img')];const gl=g.getBoundingClientRect().left;let i=imgs.findIndex(im=>im.getBoundingClientRect().left-gl>=-imgs[0].offsetWidth/2);
+  if(g.scrollLeft+g.clientWidth>=g.scrollWidth-4)i=imgs.length-1;c.textContent=`${Math.max(0,i)+1} / ${imgs.length}`},true);
+let lbList=[],lbI=0;
+function lbShow(){const im=$('#lbi');im.src=lbList[lbI];$('#lbc').textContent=`${lbI+1} / ${lbList.length}`;const many=lbList.length>1;$('#lbp').style.display=many?'':'none';$('#lbn').style.display=many?'':'none'}
+function openLb(img){const g=img.closest('.gal');lbList=[...g.querySelectorAll('img')].map(i=>i.src);lbI=Math.max(0,lbList.indexOf(img.src));lbShow();$('#lb').classList.add('on')}
+function closeLb(){$('#lb').classList.remove('on');$('#lbi').src=''}
+(function(){const lb=document.createElement('div');lb.id='lb';lb.innerHTML='<img id="lbi" alt=""><button id="lbx" aria-label="Close">✕</button><button id="lbp" aria-label="Previous photo">‹</button><button id="lbn" aria-label="Next photo">›</button><div id="lbc"></div>';document.body.appendChild(lb);
+  lb.addEventListener('click',e=>{const id=e.target.id;if(id==='lbp'){lbI=(lbI-1+lbList.length)%lbList.length;lbShow()}else if(id==='lbn'){lbI=(lbI+1)%lbList.length;lbShow()}else if(id!=='lbi')closeLb()});
+  let sx=null;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  lb.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40&&lbList.length>1){lbI=(lbI+(dx<0?1:-1)+lbList.length)%lbList.length;lbShow()}});
+  document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')closeLb();else if(e.key==='ArrowRight'){lbI=(lbI+1)%lbList.length;lbShow()}else if(e.key==='ArrowLeft'){lbI=(lbI-1+lbList.length)%lbList.length;lbShow()}});
+})();
 function venue(){
   const {P,v}=venueProfile();if(!P.id)return`<div class="empty">Add your property first (Properties tab).</div>`;
   const ph=v.photos||[];const L=v.links||{};
@@ -1117,13 +1148,14 @@ function venue(){
   const text=vshare.text??venueShareMsg(P,v);const ml=msgLinks(vshare.phone,text);
   const pub=`<p class="note" style="margin:0 0 10px">Public page anyone can open: <a href="/venue" target="_blank" rel="noopener">${esc(location.origin)}/venue</a> <button class="btn small" id="vsCopyLink" style="min-height:30px">Copy link</button></p>`;
   return`<div class="bar" style="margin-top:6px"><h2 style="margin:0;font-size:24px">${esc(v.title||'Sahvana Ranch')}</h2><button class="btn small" id="venueEdit">Edit details &amp; photos</button></div>
-  ${ph.length?`<div class="gal ${ph.length===1?'one':''}">${ph.map(f=>`<img src="${esc(fileUrl(f.id))}" alt="" loading="lazy">`).join('')}</div>`
+  ${ph.length?galHtml(ph)
    :`<div class="tempty">No photos yet. Tap <b>Edit details &amp; photos</b> to add your best shots of the house, the hall and past events.</div>`}
   ${v.tagline?`<p style="font-size:18px;margin:14px 0 0;font-weight:600">${esc(v.tagline)}</p>`:''}
   <div class="vfacts">${P.maxGuests?`<span>House sleeps ${esc(P.maxGuests)}</span>`:''}${P.hallMax?`<span>Event hall up to ${esc(P.hallMax)}</span>`:''}${P.address?`<span>${esc(String(P.address).split(',').slice(-2).join(',').trim())}</span>`:''}</div>
   ${v.about?`<div class="vsec"><p>${esc(v.about)}</p></div>`:''}
-  ${v.house?`<div class="vsec"><h3>The house</h3><p>${esc(v.house)}</p></div>`:''}
+  ${v.house||(v.housePhotos||[]).length?`<div class="vsec"><h3>The house</h3>${(v.housePhotos||[]).length?galHtml(v.housePhotos,'margin:4px 0 12px'):''}${v.house?`<p>${esc(v.house)}</p>`:''}</div>`:''}
   ${v.hall?`<div class="vsec"><h3>The event hall</h3><p>${esc(v.hall)}</p></div>`:''}
+  ${(v.videos||[]).length?`<div class="vsec"><h3>Videos</h3><div class="vids">${v.videos.map(x=>`<video src="${esc(fileUrl(x.id))}#t=0.1" controls playsinline preload="metadata"></video>`).join('')}</div></div>`:''}
   ${inc.length?`<div class="vsec"><h3>What's included</h3><ul>${inc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
   ${LINKS.some(([k])=>safeUrl(L[k]))?`<div class="vsec"><h3>Find us online</h3><div class="vlinks">${LINKS.filter(([k])=>safeUrl(L[k])).map(([k,l,c])=>`<a href="${esc(safeUrl(L[k]))}" target="_blank" rel="noopener" style="background:${c}">${l}</a>`).join('')}</div></div>`:''}
   ${!v.about&&!v.house&&!v.hall&&!inc.length?`<p class="note" style="margin-top:14px">Tap <b>Edit details &amp; photos</b> to add a short description, the house and hall details, what's included, and your Instagram, YouTube, website and Airbnb links.</p>`:''}
@@ -1147,7 +1179,7 @@ async function shrinkImage(file){
     const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.84));if(!blob)return file;
     return new File([blob],(file.name||'photo').replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'})}catch(e){return file}}
 function openVenueEdit(){const {P,v}=venueProfile();draft=null;tdraft=null;pdraft=null;imp=null;
-  vdraft={pid:P.id,...JSON.parse(JSON.stringify(v)),links:{...(v.links||{})},photos:[...(v.photos||[])]};drawVenueEdit();$('#ov').classList.add('on');$('#ov').scrollTop=0}
+  vdraft={pid:P.id,...JSON.parse(JSON.stringify(v)),links:{...(v.links||{})},photos:[...(v.photos||[])],housePhotos:[...(v.housePhotos||[])],videos:[...(v.videos||[])]};drawVenueEdit();$('#ov').classList.add('on');$('#ov').scrollTop=0}
 function drawVenueEdit(){const v=vdraft;const P=prop(v.pid)||{};
   $('#modal').style.setProperty('--mc','#c2416b');
   $('#modal').innerHTML=`<div class="vh"><h2>Venue details</h2><button class="x" id="cancel" aria-label="Close">✕</button></div>
@@ -1156,6 +1188,14 @@ function drawVenueEdit(){const v=vdraft;const P=prop(v.pid)||{};
    <div class="phgrid">${v.photos.map((f,i)=>`<div><img src="${esc(fileUrl(f.id))}" alt="">${i===0?'<span class="cov">Cover</span>':`<button data-vcov="${i}" style="left:4px;right:auto;top:auto;bottom:4px">Cover</button>`}<button data-vrm="${i}">✕</button></div>`).join('')}</div>
    ${assets?`<label class="upl" style="background:#c2416b">+ Add photos<input type="file" id="vPhotos" accept="image/*" multiple></label> <span class="note" id="vMsg"></span>`:'<p class="note">Adding photos works when this page is open while signed in.</p>'}
    <p class="note" style="margin:6px 0 0">The first photo is the cover. Photos are resized automatically so they load fast.</p></div>
+  <div class="sec s-stay"><h4>House photos</h4>
+   <p class="note" style="margin:0 0 8px">Shown in their own gallery under “The house”.</p>
+   <div class="phgrid">${(v.housePhotos||[]).map((f,i)=>`<div><img src="${esc(fileUrl(f.id))}" alt="">${i>0?`<button data-hfirst="${i}" style="left:4px;right:auto;top:auto;bottom:4px">First</button>`:''}<button data-hrm="${i}">✕</button></div>`).join('')}</div>
+   ${assets?`<label class="upl" style="background:#1f8a83">+ Add house photos<input type="file" id="hPhotos" accept="image/*" multiple></label> <span class="note" id="hMsg"></span>`:''}</div>
+  <div class="sec s-hall"><h4>Videos</h4>
+   <p class="note" style="margin:0">Short clips play right in the Venue tab. Each video must be under 20 MB (about 30–60 seconds from a phone). Longer tours belong on YouTube — your YouTube link is below.</p>
+   ${(v.videos||[]).map((x,i)=>`<div class="vidrow"><video src="${esc(fileUrl(x.id))}#t=0.1" muted playsinline preload="metadata"></video><span>${esc(x.name||'Video')}</span>${i>0?`<button class="btn small" data-vidup="${i}">Up</button>`:''}<button class="btn small" data-vidrm="${i}">✕</button></div>`).join('')}
+   ${assets?`<label class="upl" style="background:#c2416b;margin-top:10px">+ Add videos<input type="file" id="vVideos" accept="video/mp4,video/quicktime,video/webm,video/*" multiple></label> <span class="note" id="vidMsg"></span>`:''}</div>
   <div class="sec s-stay"><h4>About</h4>
    <label class="field">Name<input id="v_title" value="${esc(v.title||'Sahvana Ranch')}"></label>
    <label class="field" style="margin-top:10px">Tagline (one line)<input id="v_tagline" value="${esc(v.tagline||'')}" placeholder="A private ranch house and event hall for weddings and celebrations in Gunter, TX"></label>
@@ -1198,6 +1238,8 @@ try{window.matchMedia('(max-width:600px)').addEventListener('change',()=>render(
 $('#view').addEventListener('click',e=>{
   if(e.target.closest('.tacts a'))return;
   const nd=e.target.closest('a[data-vneed]');if(nd){e.preventDefault();toast('Type their phone number first');$('#vs_phone')?.focus();return}
+  const gn=e.target.closest('.gnav');if(gn){galStep(gn.parentElement.querySelector('.gal'),gn.classList.contains('gnext')?1:-1);return}
+  const gi=e.target.closest('.gal img');if(gi){openLb(gi);return}
   const t=e.target.closest('button,tr,li,.vr[data-id],.tcard');if(!t)return;
   if(t.dataset.p){filterProp=t.dataset.p;render();return}
   if(t.id==='prev'){cur.setMonth(cur.getMonth()-1);render();return}
@@ -1265,6 +1307,14 @@ $('#modal').addEventListener('input',e=>{
 $('#modal').addEventListener('focusin',e=>{if(PHONE_IDS.includes(e.target.id)&&!e.target.value.trim()){e.target.value='+1 ';setTimeout(()=>{try{e.target.setSelectionRange(3,3)}catch(x){}},0)}});
 $('#modal').addEventListener('focusout',e=>{if(!PHONE_IDS.includes(e.target.id))return;const f=fmtPhone(e.target.value,true);if(f!==e.target.value){e.target.value=f;e.target.dispatchEvent(new Event('input',{bubbles:true}))}});
 $('#modal').addEventListener('change',async e=>{
+  if(vdraft&&e.target.id==='vVideos'){const files=[...(e.target.files||[])];if(!files.length||!assets)return;const msg=$('#vidMsg');let n=0,added=0,big=[];
+    for(const f of files){if(f.size>20*1024*1024){big.push(f.name||'video');continue}if(msg)msg.textContent=`Uploading ${++n}… (videos take a little longer)`;try{const r=await assets.upload(f);if(vdraft){vdraft.videos=vdraft.videos||[];vdraft.videos.push({id:r.id,name:f.name||'Video'});added++}}catch(x){toast('A video could not be uploaded')}}
+    if(vdraft&&$('#v_title'))drawVenueEdit();
+    if(big.length){const m=$('#vidMsg');if(m)m.textContent=`Too big (over 20 MB): ${big.join(', ')}. Trim it on your phone, or send it to Claude to shrink.`}
+    if(added)toast('Videos added — tap Save');return}
+  if(vdraft&&e.target.id==='hPhotos'){const files=[...(e.target.files||[])];if(!files.length||!assets)return;const msg=$('#hMsg');
+    let n=0;for(const f of files){if(msg)msg.textContent=`Uploading ${++n} of ${files.length}…`;try{const small=await shrinkImage(f);const r=await assets.upload(small);if(vdraft){vdraft.housePhotos=vdraft.housePhotos||[];vdraft.housePhotos.push({id:r.id,name:small.name})}}catch(x){toast('A photo could not be uploaded')}}
+    if(vdraft&&$('#v_title'))drawVenueEdit();toast('Photos added — tap Save');return}
   if(vdraft&&e.target.id==='vPhotos'){const files=[...(e.target.files||[])];if(!files.length||!assets)return;const msg=$('#vMsg');
     let n=0;for(const f of files){if(msg)msg.textContent=`Uploading ${++n} of ${files.length}…`;try{const small=await shrinkImage(f);const r=await assets.upload(small);if(vdraft)vdraft.photos.push({id:r.id,name:small.name})}catch(x){toast('A photo could not be uploaded')}}
     if(vdraft&&$('#v_title'))drawVenueEdit();toast('Photos added — tap Save');return}
@@ -1299,6 +1349,10 @@ $('#modal').addEventListener('click',async e=>{
   if(vdraft&&$('#v_title')){
     if(t.id==='cancel2'){vdraft=null;closeModal();return}
     if(t.dataset.vrm!=null){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Remove?';return}vdraft.photos.splice(+t.dataset.vrm,1);drawVenueEdit();return}
+    if(t.dataset.vidrm!=null){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Remove?';return}vdraft.videos.splice(+t.dataset.vidrm,1);drawVenueEdit();return}
+    if(t.dataset.vidup!=null){const i=+t.dataset.vidup;const [x]=vdraft.videos.splice(i,1);vdraft.videos.splice(i-1,0,x);drawVenueEdit();return}
+    if(t.dataset.hrm!=null){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Remove?';return}vdraft.housePhotos.splice(+t.dataset.hrm,1);drawVenueEdit();return}
+    if(t.dataset.hfirst!=null){const [f]=vdraft.housePhotos.splice(+t.dataset.hfirst,1);vdraft.housePhotos.unshift(f);drawVenueEdit();return}
     if(t.dataset.vcov!=null){const i=+t.dataset.vcov;const [f]=vdraft.photos.splice(i,1);vdraft.photos.unshift(f);drawVenueEdit();return}
     if(t.id==='vSave'){const P=prop(vdraft.pid);if(!P)return;const {pid,...profile}=vdraft;
       for(const k of Object.keys(profile.links))if(profile.links[k]&&!/^https:\/\//i.test(profile.links[k]))profile.links[k]='https://'+profile.links[k].replace(/^http:\/\//i,'');
