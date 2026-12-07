@@ -17,176 +17,198 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE warm, sunny, celebratory — a place you'd host your family
-   IDEA a printed venue brochure: big photographs, short honest captions
+/* VOICE warm, clear, friendly — a guest deciding where to host their family's celebration
+   IDEA an Airbnb-style listing for one special place: photos first, then the facts guests scan for
    PICTURE the hall ceremony photo as a full-bleed cover, then swipeable galleries
-   COLOUR AND TYPE warm cream ground, coral #e8664a, pool sky blue, sea-glass support; Fraunces titles + Figtree
-   LAYOUT cover → facts → event gallery → house gallery → included → links */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#222222,#f2f2f2);--mut:light-dark(#6a6a6a,#a8a8a8);--rose:#e8553f;--sky:light-dark(#222222,#f2f2f2);--sage:light-dark(#f7f7f7,#1e1e1e);--sun:light-dark(#f7f7f7,#1e1e1e);--card:light-dark(#fff,#1e1e1e);--line:light-dark(#e6e6e6,#333333)}
+   COLOUR AND TYPE white, near-black text, one coral accent #e8553f; Figtree throughout, Fraunces only for the name
+   LAYOUT cover → title + stats → section tabs → highlights → photos → house → hall → availability → good to know → location → links; sticky bottom bar */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#222,#f2f2f2);--mut:light-dark(#6a6a6a,#a8a8a8);--line:light-dark(#e6e6e6,#333);--soft:light-dark(#f7f7f7,#1e1e1e);--brand:#e8553f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
-.cover{position:relative;min-height:min(78vh,720px);display:flex;align-items:flex-end;color:#fff;background:#2a2320}
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.72))}
-.cover .in{position:relative;z-index:1;padding:clamp(24px,5vw,56px) max(5vw,18px);max-width:1240px;width:100%;margin:0 auto}
-.cover h1{font-size:clamp(40px,7vw,72px)}
-.cover p{font-size:clamp(17px,2.2vw,21px);margin:10px 0 0;max-width:40ch}
-.w{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
-.facts{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 4px}
-.facts span{padding:8px 16px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:600;font-size:15px;white-space:nowrap}
-.lead{font-size:19px;max-width:62ch;margin:18px 0 0}
-section{padding:clamp(30px,5vw,56px) 0 0}
-h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
-.sub{color:var(--mut);margin:0 0 14px;max-width:62ch}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+/* cover */
+.cover{position:relative;height:min(58vh,560px);min-height:340px;background:#2a2320;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 55%,rgba(0,0,0,.55))}
+.cover .all{position:absolute;right:16px;bottom:16px;z-index:1;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:0;background:rgba(255,255,255,.95);color:#222;font-family:inherit;font-weight:600;font-size:14.5px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.cover .all .i{width:18px;height:18px}
+/* title */
+.ttl{padding-top:22px;padding-bottom:6px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;letter-spacing:-.01em}
+.loc1{margin:6px 0 0;font-size:16px;color:var(--mut)}
+.stats{margin:10px 0 0;font-size:16.5px}
+.stats span{white-space:nowrap;display:inline-block}
+.stats span+span::before{content:"·";margin:0 7px;color:var(--mut)}
+/* tabs */
+.tabs{position:sticky;top:0;z-index:15;background:var(--bg);border-bottom:1px solid var(--line);margin-top:16px}
+.tabs .w{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+.tabs .w::-webkit-scrollbar{display:none}
+.tabs a{flex:none;padding:15px 0 13px;font-weight:600;font-size:15px;text-decoration:none;color:var(--mut);border-bottom:2px solid transparent}
+.tabs a.on{color:var(--ink);border-color:var(--ink)}
+section{padding:28px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+h2{font-size:22px;font-weight:700;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 16px}
+/* highlights */
+.hl{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.hl li{display:flex;gap:16px;align-items:flex-start}.hl .i{width:28px;height:28px;margin-top:2px}
+.hl b{display:block;font-size:16.5px}.hl span{color:var(--mut);font-size:15px}
+.about{margin:20px 0 0;max-width:66ch}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:16px -20px 0;padding:0 20px}
+.chips::-webkit-scrollbar{display:none}
+.chips span{flex:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:14.5px;font-weight:600}
+/* gallery */
 .galw{position:relative}
-.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px}
 .gal::-webkit-scrollbar{display:none}
-.gal img{flex:none;width:min(86%,760px);height:clamp(240px,48vw,500px);object-fit:cover;border-radius:16px;scroll-snap-align:start;cursor:zoom-in;background:var(--sage)}
-.gnav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#201a17;font-size:28px;line-height:1;box-shadow:0 2px 12px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 4px}
-.gnav:focus-visible,.links a:focus-visible,#lb button:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+.gal img{flex:none;width:min(88%,760px);height:clamp(250px,46vw,480px);object-fit:cover;border-radius:14px;scroll-snap-align:start;cursor:zoom-in;background:var(--soft)}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#222;font-size:24px;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
 .gprev{left:10px}.gnext{right:10px}
-.gcount{position:absolute;right:14px;bottom:12px;background:rgba(0,0,0,.62);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;pointer-events:none}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:22px}
-.two p{margin:0;white-space:pre-line}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
-.box h3{margin:0 0 6px;font-size:18px}
-ul{padding-left:20px;margin:0}li{margin:5px 0}
-.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
-.links a{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:10px 18px;border-radius:16px;color:#fff;font-weight:700;text-decoration:none}
-.links a small{font-weight:400;opacity:.9;font-size:14px}
-footer{margin:56px 0 0;padding:26px max(5vw,18px) 40px;border-top:1px solid var(--line);color:var(--mut);font-size:15px;text-align:center}
-.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;background:var(--rose);color:#fff;font-weight:700;font-size:16.5px;text-decoration:none;box-shadow:0 4px 14px rgba(232,85,63,.3)}
-.cta.ghost{background:rgba(255,255,255,.18);box-shadow:none;border:1.5px solid rgba(255,255,255,.75);backdrop-filter:blur(4px)}
-.ctarow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.for{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
-.for span{padding:7px 14px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:600;font-size:14.5px}
-.know{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
-.know div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.know b{display:block;font-size:15.5px}.know span{color:var(--mut);font-size:15px}
-.loc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:var(--sage);border-radius:18px;padding:18px 20px}
-.loc p{margin:0}.loc .cta{background:var(--ink);color:var(--bg);box-shadow:none}
-.sticky{display:none}
-@media(max-width:700px){.sticky{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20}.sticky .cta{flex:1}footer{padding-bottom:96px}.ctarow .cta.main{display:none}}
-.av{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.gcount{position:absolute;right:14px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;pointer-events:none}
+/* sleeping */
+h3{font-size:18px;margin:26px 0 12px}
+.beds{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 4px;scroll-snap-type:x mandatory;scroll-padding:0 20px}
+.beds::-webkit-scrollbar{display:none}
+.bedc{flex:0 0 150px;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;padding:16px}
+.bedc .i{width:30px;height:30px;margin-bottom:12px}
+.bedc b{display:block;font-size:16px}.bedc span{color:var(--mut);font-size:14.5px}
+.offers{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:4px 24px}
+.offers li{display:flex;align-items:center;gap:16px;padding:10px 0;font-size:16px}
+.house2{margin:0 0 4px;color:var(--mut)}
+/* availability */
+.av{border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.06);max-width:440px}
 .avh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.avh b{font-size:18px}
-.avh button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer;line-height:1;padding:0 0 3px}
+.avh b{font-size:17px}
+.avh button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer;line-height:1;padding:0 0 3px}
 .avh button:disabled{opacity:.3;cursor:default}
-.avg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
-.avg .dw{font-size:12.5px;color:var(--mut);font-weight:600;padding:4px 0}
-.avg button{aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--ink);font:600 15px/1 Figtree,system-ui,sans-serif;cursor:pointer;min-height:40px;position:relative}
-.avg button:hover:not(:disabled){outline:1.5px solid var(--ink)}
+.avg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.avg .dw{font-size:12px;color:var(--mut);font-weight:600;padding:4px 0}
+.avg button{aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--ink);font-family:inherit;font-weight:600;font-size:15px;line-height:1;cursor:pointer;min-height:40px;position:relative;padding:0}
+.avg button:hover:not(:disabled):not(.x){outline:1.5px solid var(--ink)}
 .avg button.x{color:light-dark(#b5b5b5,#5c5c5c);text-decoration:line-through;cursor:not-allowed}
-.avg button.past{color:light-dark(#c8c8c8,#4a4a4a);cursor:default}
-.avg button.today::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--rose);transform:translateX(-50%)}
+.avg button.past{color:light-dark(#cfcfcf,#4a4a4a);cursor:default}
+.avg button.today::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--brand);transform:translateX(-50%)}
 .avg button.sel{background:var(--ink);color:var(--bg)}
-.avg button.mid{background:light-dark(#f0f0f0,#2a2a2a);border-radius:8px}
-.avleg{display:flex;flex-wrap:wrap;gap:14px;margin:12px 2px 0;font-size:14px;color:var(--mut)}
-.avleg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.avpick{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.avpick p{margin:0;font-weight:600}.avpick small{display:block;color:var(--mut);font-weight:400;font-size:14px}
-.avpick .bad{color:#d93a3a}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.avg button.mid{background:var(--soft);border-radius:8px}
+.avleg{display:flex;flex-wrap:wrap;gap:14px;margin:10px 2px 0;font-size:13.5px;color:var(--mut)}
+.avleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.avpick{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.avpick p{margin:0 0 12px;font-weight:700;font-size:16.5px}.avpick small{display:block;color:var(--mut);font-weight:400;font-size:14.5px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-family:inherit;font-weight:700;font-size:16.5px;line-height:1;text-decoration:none;cursor:pointer}
+.cta.dark{background:var(--ink);color:var(--bg)}
+.cta:focus-visible,.gnav:focus-visible,.tabs a:focus-visible,.lrow:focus-visible,#lb button:focus-visible,.all:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+/* lists */
+.know{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.know li{display:flex;gap:16px}.know .i{margin-top:2px}
+.know b{display:block}.know span{color:var(--mut);font-size:15px}
+.map{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.map p{margin:0}
+.lrow{display:flex;align-items:center;gap:16px;padding:14px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:0}
+.lrow div{flex:1}.lrow b{display:block}.lrow span{color:var(--mut);font-size:14.5px}
+.lrow .i:last-child{width:18px;height:18px;color:var(--mut)}
+footer{padding:24px 20px 120px;text-align:center;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;transition:transform .25s}
+.bar.hide{transform:translateY(110%)}
+.bar b{display:block;font-size:15.5px;white-space:nowrap}.bar span{font-size:13.5px;color:var(--mut);white-space:nowrap}
+.bar .cta{min-height:48px;flex:none}
+@media(min-width:900px){.bar{left:auto;right:24px;bottom:24px;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.14);width:380px}footer{padding-bottom:40px}}
+/* viewer + toast */
+#lb{position:fixed;inset:0;z-index:50;background:rgba(8,8,8,.96);display:none;align-items:center;justify-content:center}
+#lb.on{display:flex}#lb img{max-width:100vw;max-height:86vh;object-fit:contain}
+#lb button{position:absolute;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
+#lbx{top:max(14px,env(safe-area-inset-top));right:14px;font-size:20px!important;padding:0!important}#lbp{left:10px;top:50%;transform:translateY(-50%)}#lbn{right:10px;top:50%;transform:translateY(-50%)}
+#lbc{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font-size:14px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
-#lb{position:fixed;inset:0;z-index:50;background:rgba(8,8,8,.95);display:none;align-items:center;justify-content:center}
-#lb.on{display:flex}#lb img{max-width:100vw;max-height:88vh;object-fit:contain}
-#lb button{position:absolute;width:50px;height:50px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 4px}
-#lbx{top:14px;right:14px;font-size:22px!important;padding:0!important}#lbp{left:12px;top:50%;transform:translateY(-50%)}#lbn{right:12px;top:50%;transform:translateY(-50%)}
-#lbc{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:14px;font-weight:600}
-@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.gal img{width:88%;height:260px}.cover{min-height:70vh}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media(min-width:900px){.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:start}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar{transition:none}}
 </style>
 </head>
 <body>
 <header class="cover">
-  <img src="photos/sahvana-01.jpg" alt="Wedding ceremony set up in the Sahvana Ranch event hall">
-  <div class="in">
-    <h1>Sahvana Ranch</h1>
-    <p>A modern ranch stay with a private pool and event hall on 8.7 acres in Gunter, TX</p>
-    <div class="ctarow"><a class="cta main" href="#avail">Check availability</a><a class="cta ghost" href="#h-events">See photos</a></div>
-  </div>
+  <img src="photos/sahvana-01.jpg" alt="Wedding ceremony set up in the Sahvana Ranch event hall" fetchpriority="high">
+  <button class="all" id="allPh"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>Show all 31 photos</button>
 </header>
-
+<div class="w ttl">
+  <h1>Sahvana Ranch</h1>
+  <p class="loc1">Ranch house &amp; event hall · Gunter, Texas</p>
+  <p class="stats"><span>15 guests</span><span>4 bedrooms</span><span>3.5 baths</span><span>Hall for 130</span></p>
+</div>
+<nav class="tabs" aria-label="Sections"><div class="w">
+  <a href="#photos">Photos</a><a href="#house">House</a><a href="#hall">Event hall</a><a href="#avail">Availability</a><a href="#info">Good to know</a><a href="#location">Location</a>
+</div></nav>
 <main class="w">
-  <div class="facts"><span>House sleeps up to 15</span><span>Event hall for 120–130 guests</span><span>4 bedrooms · 3.5 baths</span><span>Gunter, TX</span></div>
-  <p class="lead">Sahvana Ranch is a modern farmhouse on about 8.7 acres of rolling countryside, with sunset views, a private saltwater pool and plenty of open space. Families and wedding parties stay together in the house and celebrate in our event hall just steps away.</p>
+  <section id="top" style="padding-top:22px">
+    <ul class="hl">
+      <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l9-6 9 6v11M3 21h18M9 21v-6h6v6"/></svg><div><b>Event hall steps from the house</b><span>Air-conditioned, for up to 120–130 guests.</span></div></li>
+      <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M3 20.5c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M8 14V5a2 2 0 0 1 4 0M16 14V5a2 2 0 0 0-4 0M8 9h8"/></svg><div><b>Private saltwater pool</b><span>With patio seating, fire pit and kids' play area.</span></div></li>
+      <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20c0-5 3-8 7-8s7 3 7 8M12 12V6M12 6l-3 2M12 6l3 2"/></svg><div><b>8.7 acres of countryside</b><span>Sunset views, free parking and plenty of open space.</span></div></li>
+    </ul>
+    <p class="about">Families and wedding parties stay together in our modern farmhouse and celebrate in the event hall just steps away. We're close to local towns and wineries.</p>
+    <div class="chips" aria-label="Perfect for"><span>Weddings</span><span>Haldi</span><span>Mehendi</span><span>Sangeet</span><span>Receptions</span><span>Birthdays</span><span>Family reunions</span></div>
+  </section>
 
-  <div class="for" style="margin-top:16px" aria-label="Perfect for"><span>Weddings</span><span>Haldi</span><span>Mehendi</span><span>Sangeet</span><span>Receptions</span><span>Birthdays</span><span>Family reunions</span></div>
-
-  <section aria-labelledby="h-events">
-    <h2 id="h-events">Celebrations at the ranch</h2>
-    <p class="sub">Weddings, haldi, mehendi, sangeet, receptions, birthdays and family reunions. Tap any photo to see it full screen.</p>
+  <section id="photos">
+    <h2>Celebrations at the ranch</h2>
+    <p class="sub">Tap any photo to see it full screen.</p>
     <div id="g-events"></div>
   </section>
 
-  <section aria-labelledby="h-house">
-    <h2 id="h-house">The house</h2>
-    <p class="sub">Room for the whole family, a short walk from the hall.</p>
+  <section id="house">
+    <h2>The house</h2>
+    <p class="sub">4 bedrooms · 3.5 baths · sleeps up to 15</p>
     <div id="g-house"></div>
-    <div class="two">
-      <div class="box"><h3>Sleeping</h3>
-        <ul><li>Bedroom 1: king bed + floor mattress</li><li>Bedrooms 2 and 3: queen beds</li><li>Bedroom 4: bunk bed</li><li>Two living rooms with sofa beds</li></ul></div>
-      <div class="box"><h3>Living</h3>
-        <p>Cozy fireplace, wine bar, office desk, two 65-inch TVs, washer and dryer, and free Wi-Fi.</p></div>
-    </div>
-    <div class="box" style="margin-top:clamp(20px,4vw,48px)"><h3>Included with the house</h3>
-      <ul><li>Private saltwater pool</li><li>Fire pit and Adirondack chairs</li><li>Kids' play area with swing set and climbing dome</li><li>Basketball hoop</li><li>Fully equipped kitchen, coffee bar</li></ul></div>
+    <h3>Where you'll sleep</h3>
+    <div class="beds"><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2M6 9V6h12v3"/></svg><b>Bedroom 1</b><span>King bed + floor mattress</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2M6 9V6h12v3"/></svg><b>Bedroom 2</b><span>Queen bed</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2M6 9V6h12v3"/></svg><b>Bedroom 3</b><span>Queen bed</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M19 3v18M5 9h14M5 16h14M8 6.5h8M8 13.5h8"/></svg><b>Bedroom 4</b><span>Bunk bed</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2.5 11.5a1.5 1.5 0 0 1 3 0V14h13v-2.5a1.5 1.5 0 0 1 3 0V18h-19zM5 18v2M19 18v2"/></svg><b>Living rooms</b><span>2 sofa beds</span></div></div>
+    <h3>What the house offers</h3>
+    <ul class="offers"><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M3 20.5c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M8 14V5a2 2 0 0 1 4 0M16 14V5a2 2 0 0 0-4 0M8 9h8"/></svg><span>Private saltwater pool</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 2 1.5 3 2.5 3-1-3 0-6 .5-8.5z"/></svg><span>Fire pit and Adirondack chairs</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-5a3 3 0 0 1 6 0v5"/></svg><span>Kids' play area with swing set and climbing dome</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6c3 3 3 9 0 12M18 6c-3 3-3 9 0 12"/></svg><span>Basketball hoop</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg><span>Fully equipped kitchen, coffee bar</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-.5 6a3.5 3.5 0 0 1-7 0zM12 12.5V20M8.5 21h7"/></svg><span>Wine bar</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7h14v14M3 7h18V4H3z"/><path d="M12 11c1 1.5 2.5 2.3 2.5 4.3a2.5 2.5 0 0 1-5 0c0-1.5 1-2.3 2.5-4.3z"/></svg><span>Cozy fireplace</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg><span>Two 65-inch TVs</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6.5h.01M11 6.5h.01"/></svg><span>Washer and dryer</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.2" r=".8"/></svg><span>Free Wi-Fi</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M5 8v12M19 8v12M5 13h6"/></svg><span>Office desk</span></li></ul>
   </section>
 
-  <section aria-labelledby="h-hall">
-    <h2 id="h-hall">The event hall</h2>
-    <div class="two" style="margin-top:6px">
-      <p>Our detached, air-conditioned event hall hosts up to 120–130 guests. It's booked by the day alongside your stay at the house.</p>
-      <div class="box"><h3>Included with the event hall</h3>
-        <ul><li>Free on-site parking</li><li>100 garden chairs</li><li>10 round tables</li><li>16 × 12 stage</li><li>Rectangle tables for food setup</li></ul></div>
-    </div>
+  <section id="hall">
+    <h2>The event hall</h2>
+    <p class="sub">Our detached event hall hosts up to 120–130 guests. It's booked by the day, alongside your stay at the house.</p>
+    <h3 style="margin-top:8px">What the hall includes</h3>
+    <ul class="offers"><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v3M19 16v3"/><circle cx="8" cy="13.5" r=".8"/><circle cx="16" cy="13.5" r=".8"/></svg><span>Free on-site parking</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-8h10v8M7 13V4h10v9M7 17h10"/></svg><span>100 garden chairs</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8" rx="9" ry="3.5"/><path d="M12 11.5V21M8 21h8"/></svg><span>10 round tables</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18v5H3zM6 15V9l6-5 6 5v6"/></svg><span>16 × 12 stage</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10v10M19 10v10M7 6c0-1.5 2-2.5 5-2.5S17 4.5 17 6"/></svg><span>Rectangle tables for food setup</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg><span>Air-conditioned</span></li></ul>
   </section>
 
-  <section aria-labelledby="h-avail" id="avail">
-    <h2 id="h-avail">Check availability</h2>
-    <p class="sub">Tap your check-in and check-out dates. Crossed-out nights are already booked.</p>
+  <section id="avail">
+    <div class="two"><div>
+      <h2>Check availability</h2>
+      <p class="sub">Tap your check-in and check-out dates. Crossed-out nights are already booked.</p>
+    </div>
     <div class="av">
       <div class="avh"><button id="avPrev" aria-label="Previous month">‹</button><b id="avMon"></b><button id="avNext" aria-label="Next month">›</button></div>
-      <div class="avg" id="avGrid" role="grid"></div>
+      <div class="avg" id="avGrid"></div>
       <div class="avleg"><span><i style="background:var(--ink)"></i>Your dates</span><span><i style="background:light-dark(#d0d0d0,#555)"></i>Booked</span><span id="avUpd"></span></div>
-      <div class="avpick"><p id="avTxt">Select a check-in date<small>Check-in 3 PM · check-out 11 AM</small></p><a class="cta" id="avGo" href="https://www.instagram.com/sahvana_ranch/" target="_blank" rel="noopener">Message us</a></div>
-    </div>
+      <div class="avpick"><p id="avTxt"></p><a class="cta" id="avGo" href="https://www.instagram.com/sahvana_ranch/" target="_blank" rel="noopener">Message us</a></div>
+    </div></div>
   </section>
 
-  <section aria-labelledby="h-know">
-    <h2 id="h-know">Good to know</h2>
-    <div class="know">
-      <div><b>Check-in 3 PM · Check-out 11 AM</b><span>The event hall is booked by the day, alongside your stay at the house.</span></div>
-      <div><b>Quiet hours 10 PM – 8 AM</b><span>We're in a quiet countryside neighborhood.</span></div>
-      <div><b>Music indoors</b><span>No outdoor music, except a couple of hours for Haldi.</span></div>
-      <div><b>Bring your own vendors</b><span>Decor, catering, DJ and more. Each vendor adds Sahvana Ranch to their liability insurance.</span></div>
-    </div>
+  <section id="info">
+    <h2>Good to know</h2>
+    <ul class="know" style="margin-top:14px"><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><div><b>Check-in 3 PM · Check-out 11 AM</b><span>The event hall is booked by the day, alongside your stay at the house.</span></div></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5 7.5 7.5 0 1 0 19 14.5z"/></svg><div><b>Quiet hours 10 PM – 8 AM</b><span>We're in a quiet countryside neighborhood.</span></div></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><div><b>Music indoors</b><span>No outdoor music, except a couple of hours for Haldi.</span></div></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/></svg><div><b>Bring your own vendors</b><span>Decor, catering, DJ and more. Each vendor adds Sahvana Ranch to their liability insurance.</span></div></li></ul>
   </section>
 
-  <section aria-labelledby="h-loc">
-    <h2 id="h-loc">Where we are</h2>
-    <div class="loc"><p><b>752 JC Maples Rd, Gunter, TX</b><br><span style="color:var(--mut)">North Texas countryside · free on-site parking</span></p><a class="cta" href="https://www.google.com/maps/search/?api=1&query=752+JC+Maples+Rd%2C+Gunter%2C+TX+75058" target="_blank" rel="noopener">Get directions</a></div>
+  <section id="location">
+    <h2>Where we are</h2>
+    <div class="map"><p><b>752 JC Maples Rd, Gunter, TX</b><br><span style="color:var(--mut)">North Texas countryside · free on-site parking</span></p><a class="cta dark" href="https://www.google.com/maps/search/?api=1&query=752+JC+Maples+Rd%2C+Gunter%2C+TX+75058" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Get directions</a></div>
   </section>
 
-  <section aria-labelledby="h-more">
-    <h2 id="h-more">See more</h2>
-    <div class="links">
-      <a href="https://youtu.be/QftxhKoPUWo?si=AG-68LTmfsL-jEP6" target="_blank" rel="noopener" style="background:#e0533d">Video tour<small>YouTube</small></a>
-      <a href="https://www.instagram.com/sahvana_ranch" target="_blank" rel="noopener" style="background:#d2457f">Past events<small>Instagram</small></a>
-      <a href="https://www.airbnb.com/h/sahvanaranch" target="_blank" rel="noopener" style="background:#f0844f">More house photos<small>Airbnb</small></a>
-      <a href="https://www.sahvanaranch.com" target="_blank" rel="noopener" style="background:#1f9e86">Our website<small>sahvanaranch.com</small></a>
-    </div>
+  <section>
+    <h2>See more</h2>
+    <div><a class="lrow" href="https://youtu.be/QftxhKoPUWo?si=AG-68LTmfsL-jEP6" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg><div><b>Video tour</b><span>Watch on YouTube</span></div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><a class="lrow" href="https://www.instagram.com/sahvana_ranch" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8"/></svg><div><b>Past events</b><span>@sahvana_ranch on Instagram</span></div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><a class="lrow" href="https://www.airbnb.com/h/sahvanaranch" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/></svg><div><b>More house photos</b><span>See our Airbnb listing</span></div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><a class="lrow" href="https://www.sahvanaranch.com" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/></svg><div><b>Our website</b><span>sahvanaranch.com</span></div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></div>
   </section>
 </main>
 <footer>Sahvana Ranch · 752 JC Maples Rd, Gunter, TX<br>Message us with your dates to check availability</footer>
-<div class="sticky" id="stick"><a class="cta" href="#avail">Check availability</a></div>
-
+<div class="bar" id="bar"><div><b id="barT">Sahvana Ranch</b><span id="barS">House + event hall</span></div><a class="cta" id="barGo" href="#avail">Check availability</a></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="lb" role="dialog" aria-label="Photo viewer"><img id="lbi" alt=""><button id="lbx" aria-label="Close">✕</button><button id="lbp" aria-label="Previous photo">‹</button><button id="lbn" aria-label="Next photo">›</button><div id="lbc"></div></div>
-
 <script>
 {
 const EVENTS=Array.from({length:20},(_,i)=>`photos/sahvana-${String(i+1).padStart(2,'0')}.jpg`);
@@ -235,10 +257,12 @@ function draw(){
   $('#avGrid').innerHTML=h;summary();avLink()}
 function firstBlocked(a){for(let x=parse(a);;x.setDate(x.getDate()+1)){const k=iso(x);if(booked.has(k)&&k>a)return k;if(k>iso(last))return null}}
 function summary(){const t=$('#avTxt');
-  if(!ci){t.innerHTML='Select a check-in date<small>Check-in 3 PM · check-out 11 AM</small>';return}
-  if(!co){t.innerHTML=`Check-in ${fmt(ci)}<small>Now select your check-out date</small>`;return}
+  if(!ci){t.innerHTML='Select a check-in date<small>Check-in 3 PM · check-out 11 AM</small>';barTxt();return}
+  if(!co){t.innerHTML=`Check-in ${fmt(ci)}<small>Now select your check-out date</small>`;barTxt();return}
   const n=Math.round((parse(co)-parse(ci))/864e5);
-  t.innerHTML=`${fmt(ci)} – ${fmt(co)} · ${n} night${n>1?'s':''}<small>These dates look open. Message us to book.</small>`}
+  t.innerHTML=`${fmt(ci)} – ${fmt(co)} · ${n} night${n>1?'s':''}<small>These dates look open. Message us to book.</small>`;barTxt()}
+function barTxt(){if(ci&&co){const n=Math.round((parse(co)-parse(ci))/864e5);$('#barT').textContent=`${fmt(ci)} – ${fmt(co)}`;$('#barS').textContent=`${n} night${n>1?'s':''} · dates look open`;$('#barGo').textContent='Message us';$('#barGo').dataset.msg='1'}
+  else{$('#barT').textContent='Sahvana Ranch';$('#barS').textContent='House + event hall';$('#barGo').textContent='Check availability';delete $('#barGo').dataset.msg}}
 $('#avGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b||b.disabled)return;const k=b.dataset.d;
   if(b.classList.contains('x')){toast('That night is already booked');return}
   if(!ci||co||k<=ci){ci=k;co=null}
@@ -257,6 +281,16 @@ let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on
 load(AV_FALLBACK);
 fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d)load(d)}).catch(()=>{});
 gal($('#g-events'),EVENTS,'Celebrations');
+$('#allPh').addEventListener('click',()=>openLb([...EVENTS,...HOUSE],0));
+$('#barGo').addEventListener('click',e=>{if($('#barGo').dataset.msg){e.preventDefault();$('#avGo').click();window.open($('#avGo').href,'_blank','noopener')}});
+/* hide the bottom bar while the calendar is on screen; highlight the current tab */
+const bar=$('#bar');
+new IntersectionObserver(es=>{for(const e of es)bar.classList.toggle('hide',e.isIntersecting)},{threshold:.25}).observe($('#avail'));
+const tabs=[...document.querySelectorAll('.tabs a')];
+const secs=tabs.map(a=>document.querySelector(a.getAttribute('href')));
+const onScroll=()=>{let k=-1;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<120)k=i});tabs.forEach((a,i)=>a.classList.toggle('on',i===k));
+  const on=tabs[k];if(on){const w=on.parentElement;const l=on.offsetLeft-w.offsetLeft;if(l<w.scrollLeft||l+on.offsetWidth>w.scrollLeft+w.clientWidth)w.scrollTo({left:l-20,behavior:'smooth'})}};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
 gal($('#g-house'),HOUSE,'The house');
 }
 </script>
