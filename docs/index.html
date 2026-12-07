@@ -22,7 +22,7 @@
    PICTURE the hall ceremony photo as a full-bleed cover, then swipeable galleries
    COLOUR AND TYPE warm cream ground, coral #e8664a, pool sky blue, sea-glass support; Fraunces titles + Figtree
    LAYOUT cover → facts → event gallery → house gallery → included → links */
-:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#15171b);--ink:light-dark(#23303a,#f1eee8);--mut:light-dark(#6f6a62,#b0aaa0);--rose:light-dark(#e8664a,#ff9a7d);--sky:light-dark(#2f8fcc,#7cc4f0);--sage:light-dark(#e3f3ef,#1d2e2b);--sun:light-dark(#fff1d6,#3a2f1a);--card:light-dark(#fff,#1d2027);--line:light-dark(#f0e4d2,#2e323c)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#222222,#f2f2f2);--mut:light-dark(#6a6a6a,#a8a8a8);--rose:#e8553f;--sky:light-dark(#222222,#f2f2f2);--sage:light-dark(#f7f7f7,#1e1e1e);--sun:light-dark(#f7f7f7,#1e1e1e);--card:light-dark(#fff,#1e1e1e);--line:light-dark(#e6e6e6,#333333)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -35,7 +35,7 @@ h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;text-w
 .cover p{font-size:clamp(17px,2.2vw,21px);margin:10px 0 0;max-width:40ch}
 .w{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
 .facts{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 4px}
-.facts span{padding:8px 16px;border-radius:999px;background:var(--sage);font-weight:600;font-size:15px;white-space:nowrap}
+.facts span{padding:8px 16px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:600;font-size:15px;white-space:nowrap}
 .lead{font-size:19px;max-width:62ch;margin:18px 0 0}
 section{padding:clamp(30px,5vw,56px) 0 0}
 h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
@@ -57,17 +57,17 @@ ul{padding-left:20px;margin:0}li{margin:5px 0}
 .links a{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:10px 18px;border-radius:16px;color:#fff;font-weight:700;text-decoration:none}
 .links a small{font-weight:400;opacity:.9;font-size:14px}
 footer{margin:56px 0 0;padding:26px max(5vw,18px) 40px;border-top:1px solid var(--line);color:var(--mut);font-size:15px;text-align:center}
-.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;background:var(--rose);color:#fff;font-weight:700;font-size:16.5px;text-decoration:none;box-shadow:0 6px 18px rgba(232,102,74,.35)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;background:var(--rose);color:#fff;font-weight:700;font-size:16.5px;text-decoration:none;box-shadow:0 4px 14px rgba(232,85,63,.3)}
 .cta.ghost{background:rgba(255,255,255,.18);box-shadow:none;border:1.5px solid rgba(255,255,255,.75);backdrop-filter:blur(4px)}
 .ctarow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .for{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
-.for span{padding:7px 14px;border-radius:999px;background:var(--sun);font-weight:600;font-size:14.5px}
+.for span{padding:7px 14px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:600;font-size:14.5px}
 .know{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
 .know div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .know b{display:block;font-size:15.5px}.know span{color:var(--mut);font-size:15px}
 .loc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:var(--sage);border-radius:18px;padding:18px 20px}
-.loc p{margin:0}.loc .cta{background:var(--sky);box-shadow:0 6px 18px rgba(47,143,204,.3)}
+.loc p{margin:0}.loc .cta{background:var(--ink);color:var(--bg);box-shadow:none}
 .sticky{display:none}
 @media(max-width:700px){.sticky{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20}.sticky .cta{flex:1}footer{padding-bottom:96px}.ctarow .cta.main{display:none}}
 #lb{position:fixed;inset:0;z-index:50;background:rgba(8,8,8,.95);display:none;align-items:center;justify-content:center}
