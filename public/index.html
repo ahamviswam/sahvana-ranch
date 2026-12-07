@@ -22,10 +22,10 @@
    COLOUR and TYPE: white ground, ink, five task colours; Figtree throughout.
    LAYOUT: four big task buttons, figures strip, tabs, then the working view. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#10131c);--panel:light-dark(#f4f5f9,#181c28);--line:light-dark(#e2e4ec,#2a3042);
---ink:light-dark(#171a22,#eef0f6);--soft:light-dark(#5d6375,#a2a9bb);
---book:#5b86de;--inq:#d98a12;--paid:#1f9254;--hold:#d98a12;--block:#5f6577;--tour:#8a3ffc;--hall:#d1477f;--owe:light-dark(#c62a43,#ff7a93);
---bookT:light-dark(#eaf1fd,#1d2a52);--paidT:light-dark(#e3f4ea,#15382a);--holdT:light-dark(#fdf1dc,#3d2d12);--blockT:light-dark(#eceef2,#262a36);--tourT:light-dark(#f1e9ff,#2c1d4d);--hallT:light-dark(#fde7f0,#44182c);--oweT:light-dark(#fde6ea,#43192330)}
+--bg:light-dark(#fffdf8,#14161b);--panel:light-dark(#fbf4e8,#1d2027);--line:light-dark(#efe5d4,#2e323c);
+--ink:light-dark(#23303a,#f1eee8);--soft:light-dark(#6f6a62,#b0aaa0);
+--book:#3e9bd6;--inq:#e8962e;--paid:#1f9e86;--hold:#e8962e;--block:#9a8e82;--tour:#f0744a;--hall:#e0558a;--owe:light-dark(#d33f49,#ff8a8f);
+--bookT:light-dark(#e4f2fb,#16304a);--paidT:light-dark(#dff4ef,#123a33);--holdT:light-dark(#fdf0dc,#3d2d12);--blockT:light-dark(#f2ede7,#2b2a28);--tourT:light-dark(#fdebe3,#45231a);--hallT:light-dark(#fce6ef,#44182c);--oweT:light-dark(#fde6ea,#43192330)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -81,7 +81,7 @@ nav.tabs a.on{color:var(--ink);border-color:var(--ink)}
 .stay.more{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
 .stay.hold{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 6px,transparent 6px 12px)}
 .stay.blk{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 3px,transparent 3px 9px)}
-.stay.tr{background:var(--tourT);color:light-dark(#5a1fc4,#d9c4ff);border-left:4px solid var(--tour);border-radius:6px}
+.stay.tr{background:var(--tourT);color:light-dark(#b4472a,#ffc2ad);border-left:4px solid var(--tour);border-radius:6px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:13.5px;color:var(--soft)}
 .legend i{display:inline-block;width:22px;height:11px;border-radius:4px;vertical-align:middle;margin-right:6px}
 .side{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
@@ -262,14 +262,14 @@ textarea.notebody{width:100%;min-height:46vh;font:inherit;font-size:16px;line-he
 .kpi,.up,.ulist{background:var(--bg);border:1px solid var(--line)}
 .hello h2{font-size:clamp(24px,3vw,30px);margin:6px 0 2px;font-weight:800;letter-spacing:-.01em}
 .hello p{margin:0 0 14px;color:var(--soft)}
-.hero{position:relative;border-radius:20px;overflow:hidden;height:clamp(150px,26vw,260px);margin:6px 0 16px;box-shadow:var(--shadow);background:#2b3a8c}
+.hero{position:relative;border-radius:20px;overflow:hidden;height:clamp(150px,26vw,260px);margin:6px 0 16px;box-shadow:var(--shadow);background:#3e9bd6}
 .hero img{width:100%;height:100%;object-fit:cover;display:block}
 .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55))}
 .hero b{position:absolute;left:18px;bottom:14px;color:#fff;font-size:clamp(22px,3vw,30px);font-weight:800;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.3)}
 .pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;margin:0 -2px}
 .pills::-webkit-scrollbar{display:none}
 .pill{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14.5px;cursor:pointer;color:inherit}
-.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.on{background:#2f8fcc;color:#fff;border-color:#2f8fcc}
 .pill .n{opacity:.7;margin-left:4px}
 .tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .tcard{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
@@ -342,8 +342,8 @@ textarea.notebody{width:100%;min-height:46vh;font:inherit;font-size:16px;line-he
  .bnav button{min-height:56px!important;font-size:11px!important;white-space:nowrap;gap:2px!important;border-radius:18px;padding:0}
  .bnav button span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
  .bnav button svg{width:22px!important;height:22px!important}
- .bnav button.on{color:var(--ink)}
- .bnav .bplus i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--bg);font-style:normal;font-size:30px;font-weight:400;line-height:1;padding-bottom:3px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+ .bnav button.on{color:#1d7fbf}
+ .bnav .bplus i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#ff9a6b,#f0744a);color:#fff;font-style:normal;font-size:30px;font-weight:400;line-height:1;padding-bottom:3px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
  .kpi{padding:8px 11px!important;border-radius:14px!important;min-width:0}
  .kpi span{font-size:12px!important}.kpi b{font-size:15px!important}
  html,body{overflow-x:clip}

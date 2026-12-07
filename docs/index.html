@@ -17,12 +17,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE warm, celebratory, calm — a place you'd host your family
+/* VOICE warm, sunny, celebratory — a place you'd host your family
    IDEA a printed venue brochure: big photographs, short honest captions
    PICTURE the hall ceremony photo as a full-bleed cover, then swipeable galleries
-   COLOUR AND TYPE ivory ground, deep rose #9e2f50 (the aisle), sage support; Fraunces titles + Figtree
+   COLOUR AND TYPE warm cream ground, coral #e8664a, pool sky blue, sea-glass support; Fraunces titles + Figtree
    LAYOUT cover → facts → event gallery → house gallery → included → links */
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#16130f);--ink:light-dark(#201a17,#f1ebe3);--mut:light-dark(#6b625b,#b5aca3);--rose:light-dark(#9e2f50,#e2809b);--sage:light-dark(#e9eee6,#232a22);--card:light-dark(#fff,#1f1b17);--line:light-dark(#e8e1d7,#352f29)}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#15171b);--ink:light-dark(#23303a,#f1eee8);--mut:light-dark(#6f6a62,#b0aaa0);--rose:light-dark(#e8664a,#ff9a7d);--sky:light-dark(#2f8fcc,#7cc4f0);--sage:light-dark(#e3f3ef,#1d2e2b);--sun:light-dark(#fff1d6,#3a2f1a);--card:light-dark(#fff,#1d2027);--line:light-dark(#f0e4d2,#2e323c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -57,6 +57,19 @@ ul{padding-left:20px;margin:0}li{margin:5px 0}
 .links a{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:10px 18px;border-radius:16px;color:#fff;font-weight:700;text-decoration:none}
 .links a small{font-weight:400;opacity:.9;font-size:14px}
 footer{margin:56px 0 0;padding:26px max(5vw,18px) 40px;border-top:1px solid var(--line);color:var(--mut);font-size:15px;text-align:center}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;background:var(--rose);color:#fff;font-weight:700;font-size:16.5px;text-decoration:none;box-shadow:0 6px 18px rgba(232,102,74,.35)}
+.cta.ghost{background:rgba(255,255,255,.18);box-shadow:none;border:1.5px solid rgba(255,255,255,.75);backdrop-filter:blur(4px)}
+.ctarow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.for{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
+.for span{padding:7px 14px;border-radius:999px;background:var(--sun);font-weight:600;font-size:14.5px}
+.know{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.know div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.know b{display:block;font-size:15.5px}.know span{color:var(--mut);font-size:15px}
+.loc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:var(--sage);border-radius:18px;padding:18px 20px}
+.loc p{margin:0}.loc .cta{background:var(--sky);box-shadow:0 6px 18px rgba(47,143,204,.3)}
+.sticky{display:none}
+@media(max-width:700px){.sticky{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20}.sticky .cta{flex:1}footer{padding-bottom:96px}.ctarow .cta.main{display:none}}
 #lb{position:fixed;inset:0;z-index:50;background:rgba(8,8,8,.95);display:none;align-items:center;justify-content:center}
 #lb.on{display:flex}#lb img{max-width:100vw;max-height:88vh;object-fit:contain}
 #lb button{position:absolute;width:50px;height:50px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 4px}
@@ -72,12 +85,15 @@ footer{margin:56px 0 0;padding:26px max(5vw,18px) 40px;border-top:1px solid var(
   <div class="in">
     <h1>Sahvana Ranch</h1>
     <p>A modern ranch stay with a private pool and event hall on 8.7 acres in Gunter, TX</p>
+    <div class="ctarow"><a class="cta main" href="https://ig.me/m/sahvana_ranch" target="_blank" rel="noopener">Check availability</a><a class="cta ghost" href="#h-events">See photos</a></div>
   </div>
 </header>
 
 <main class="w">
   <div class="facts"><span>House sleeps up to 15</span><span>Event hall for 120–130 guests</span><span>4 bedrooms · 3.5 baths</span><span>Gunter, TX</span></div>
   <p class="lead">Sahvana Ranch is a modern farmhouse on about 8.7 acres of rolling countryside, with sunset views, a private saltwater pool and plenty of open space. Families and wedding parties stay together in the house and celebrate in our event hall just steps away.</p>
+
+  <div class="for" style="margin-top:16px" aria-label="Perfect for"><span>Weddings</span><span>Haldi</span><span>Mehendi</span><span>Sangeet</span><span>Receptions</span><span>Birthdays</span><span>Family reunions</span></div>
 
   <section aria-labelledby="h-events">
     <h2 id="h-events">Celebrations at the ranch</h2>
@@ -115,17 +131,33 @@ footer{margin:56px 0 0;padding:26px max(5vw,18px) 40px;border-top:1px solid var(
       <li>Washer, dryer and free Wi-Fi</li><li>Free on-site parking</li></ul></div>
   </section>
 
+  <section aria-labelledby="h-know">
+    <h2 id="h-know">Good to know</h2>
+    <div class="know">
+      <div><b>Check-in 3 PM · Check-out 11 AM</b><span>The event hall is booked by the day, alongside your stay at the house.</span></div>
+      <div><b>Quiet hours 10 PM – 8 AM</b><span>We're in a quiet countryside neighborhood.</span></div>
+      <div><b>Music indoors</b><span>No outdoor music, except a couple of hours for Haldi.</span></div>
+      <div><b>Bring your own vendors</b><span>Decor, catering, DJ and more. Each vendor adds Sahvana Ranch to their liability insurance.</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-loc">
+    <h2 id="h-loc">Where we are</h2>
+    <div class="loc"><p><b>752 JC Maples Rd, Gunter, TX</b><br><span style="color:var(--mut)">North Texas countryside · free on-site parking</span></p><a class="cta" href="https://www.google.com/maps/search/?api=1&query=752+JC+Maples+Rd%2C+Gunter%2C+TX+75058" target="_blank" rel="noopener">Get directions</a></div>
+  </section>
+
   <section aria-labelledby="h-more">
     <h2 id="h-more">See more</h2>
     <div class="links">
-      <a href="https://youtu.be/QftxhKoPUWo?si=AG-68LTmfsL-jEP6" target="_blank" rel="noopener" style="background:#d22c22">Video tour<small>YouTube</small></a>
-      <a href="https://www.instagram.com/sahvana_ranch" target="_blank" rel="noopener" style="background:#b02c78">Past events<small>Instagram</small></a>
-      <a href="https://www.airbnb.com/h/sahvanaranch" target="_blank" rel="noopener" style="background:#d9475a">More house photos<small>Airbnb</small></a>
-      <a href="https://www.sahvanaranch.com" target="_blank" rel="noopener" style="background:#3f6b4e">Our website<small>sahvanaranch.com</small></a>
+      <a href="https://youtu.be/QftxhKoPUWo?si=AG-68LTmfsL-jEP6" target="_blank" rel="noopener" style="background:#e0533d">Video tour<small>YouTube</small></a>
+      <a href="https://www.instagram.com/sahvana_ranch" target="_blank" rel="noopener" style="background:#d2457f">Past events<small>Instagram</small></a>
+      <a href="https://www.airbnb.com/h/sahvanaranch" target="_blank" rel="noopener" style="background:#f0844f">More house photos<small>Airbnb</small></a>
+      <a href="https://www.sahvanaranch.com" target="_blank" rel="noopener" style="background:#1f9e86">Our website<small>sahvanaranch.com</small></a>
     </div>
   </section>
 </main>
-<footer>Sahvana Ranch · 752 JC Maples Rd, Gunter, TX · Message us with your dates to check availability</footer>
+<footer>Sahvana Ranch · 752 JC Maples Rd, Gunter, TX<br>Message us with your dates to check availability</footer>
+<div class="sticky"><a class="cta" href="https://ig.me/m/sahvana_ranch" target="_blank" rel="noopener">Check availability</a></div>
 
 <div id="lb" role="dialog" aria-label="Photo viewer"><img id="lbi" alt=""><button id="lbx" aria-label="Close">✕</button><button id="lbp" aria-label="Previous photo">‹</button><button id="lbn" aria-label="Next photo">›</button><div id="lbc"></div></div>
 
