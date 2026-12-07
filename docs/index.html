@@ -120,6 +120,11 @@ footer{padding:24px 20px 120px;text-align:center;color:var(--mut);font-size:14px
 .toast.on{opacity:1}
 @media(min-width:900px){.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:start}}
 
+.vids{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 20px 4px;scroll-padding:0 20px}
+.vids::-webkit-scrollbar{display:none}
+.vc{flex:0 0 min(62%,260px);margin:0;scroll-snap-align:start}
+.vc video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:#1f1b16;display:block}
+.vc figcaption{font-size:14.5px;color:var(--mut);margin-top:6px}
 /* ===== luxury finish ===== */
 body{letter-spacing:.005em}
 .i{stroke:var(--gold);stroke-width:1.4}
@@ -184,6 +189,12 @@ footer{font-family:var(--serif);font-size:17px}
     <h3>Receptions</h3><div id="g-reception"></div>
     <h3>Haldi &amp; mehendi</h3><div id="g-haldi"></div>
     <h3>Outdoor celebrations</h3><div id="g-outdoor"></div>
+  </section>
+
+  <section id="videos">
+    <h2>Videos</h2>
+    <p class="sub">Tap to play. Swipe for more.</p>
+    <div class="vids"><figure class="vc"><video src="videos/ceremony-v1.mp4" poster="videos/ceremony-v1.jpg" preload="none" playsinline muted loop controls aria-label="Green & gold mandap"></video><figcaption>Green & gold mandap</figcaption></figure><figure class="vc"><video src="videos/ceremony-v2.mp4" poster="videos/ceremony-v2.jpg" preload="none" playsinline muted loop controls aria-label="Plum mandap walkthrough"></video><figcaption>Plum mandap walkthrough</figcaption></figure><figure class="vc"><video src="videos/reception-v1.mp4" poster="videos/reception-v1.jpg" preload="none" playsinline muted loop controls aria-label="Red rose stage"></video><figcaption>Red rose stage</figcaption></figure><figure class="vc"><video src="videos/reception-v4.mp4" poster="videos/reception-v4.jpg" preload="none" playsinline muted loop controls aria-label="Navy reception stage"></video><figcaption>Navy reception stage</figcaption></figure><figure class="vc"><video src="videos/reception-v2.mp4" poster="videos/reception-v2.jpg" preload="none" playsinline muted loop controls aria-label="White arches stage"></video><figcaption>White arches stage</figcaption></figure><figure class="vc"><video src="videos/reception-v3.mp4" poster="videos/reception-v3.jpg" preload="none" playsinline muted loop controls aria-label="Pink floral stage"></video><figcaption>Pink floral stage</figcaption></figure><figure class="vc"><video src="videos/outdoor-v1.mp4" poster="videos/outdoor-v1.jpg" preload="none" playsinline muted loop controls aria-label="Outdoor haldi"></video><figcaption>Outdoor haldi</figcaption></figure><figure class="vc"><video src="videos/outdoor-v2.mp4" poster="videos/outdoor-v2.jpg" preload="none" playsinline muted loop controls aria-label="Decorated entrance"></video><figcaption>Decorated entrance</figcaption></figure></div>
   </section>
 
   <section id="house">
@@ -308,6 +319,7 @@ $('#avGo').addEventListener('click',()=>{if(WA){avLink();return}
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 load(AV_FALLBACK);
 fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d)load(d)}).catch(()=>{});
+document.querySelectorAll('.vc video').forEach(v=>v.addEventListener('play',()=>document.querySelectorAll('.vc video').forEach(o=>{if(o!==v)o.pause()})));
 gal($('#g-ceremony'),EV('ceremony'),'Wedding ceremonies');gal($('#g-reception'),EV('reception'),'Receptions');gal($('#g-haldi'),EV('haldi'),'Haldi and mehendi');gal($('#g-outdoor'),EV('outdoor'),'Outdoor celebrations');
 $('#barGo').addEventListener('click',e=>{e.preventDefault();if($('#barGo').dataset.msg){$('#avGo').click();window.open($('#avGo').href,'_blank','noopener')}else $('#avail').scrollIntoView({behavior:'smooth',block:'start'})});
 /* hide the bottom bar while the calendar is on screen; highlight the current tab */
