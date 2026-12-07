@@ -681,8 +681,11 @@ function bookings(){
 function tours(){
   const list=S.tours.filter(t=>(filterProp==='all'||t.propertyId===filterProp)&&(tourWhen==='all'||(tourWhen==='upcoming'?t.date>=TODAY:t.date<TODAY)))
     .sort((a,b)=>tourWhen==='past'?(b.date+b.time).localeCompare(a.date+a.time):(a.date+a.time).localeCompare(b.date+b.time));
-  if(isPhone())return`${propChips()}<div class="pbar"><select class="sel" id="tourWhen" aria-label="When"><option value="upcoming">Upcoming</option><option value="past">Past</option><option value="all">All</option></select></div>
-   ${list.length?`<div class="cards">${list.map(t=>{const s=TST[t.status]||TST.scheduled;return`<button class="card" data-tour="${esc(t.id)}" style="--c:${s.c}"><div class="ct"><b>${esc(t.name||'Visitor')}</b>${tag(s.c,s.l)}</div><div class="cm">${esc(fmtWD(t.date))} at ${esc(fmtT(t.time))}${+t.people?' · '+esc(t.people)+' people':''}</div>${t.interest||t.eventDate?`<div class="cm">${esc([t.interest,t.eventDate?'for '+fmtDY(t.eventDate):''].filter(Boolean).join(' · '))}</div>`:''}${t.phone?`<div class="cm">${esc(t.phone)}</div>`:''}</button>`}).join('')}</div>`:`<div class="empty">No ${tourWhen==='past'?'past ':''}tours. Tap + to schedule one.</div>`}`;
+  if(isPhone()){const base=S.tours.filter(t=>filterProp==='all'||t.propertyId===filterProp);const nU=base.filter(t=>t.date>=TODAY).length,nP=base.filter(t=>t.date<TODAY).length;
+    return`${propChips()}<div class="bar" style="margin-top:4px"><h2 style="margin:0;font-size:26px">Tours</h2></div>
+   <div class="chips" style="margin:8px 0 14px"><button class="chip ${tourWhen!=='past'?'on':''}" data-tw="upcoming">Upcoming · ${nU}</button><button class="chip ${tourWhen==='past'?'on':''}" data-tw="past">Past · ${nP}</button></div>
+   ${tourWhen==='past'&&nP?`<p class="note" style="margin:-4px 0 12px">Newest first. Tap “Follow up” to send a ready-made thank-you by text or WhatsApp.</p>`:''}
+   ${list.length?`<div class="tcards">${list.map(tourTCard).join('')}</div>`:`<div class="empty">No ${tourWhen==='past'?'past ':'upcoming '}tours.</div>`}`}
   return`${propChips()}<div class="bar"><select class="sel" id="tourWhen" aria-label="When"><option value="upcoming">Upcoming</option><option value="past">Past</option><option value="all">All</option></select>
   <button class="btn c" style="background:var(--tour)" id="tourAdd">+ Schedule tour</button></div>
   ${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Visitor</th><th>Phone</th><th>Interested in</th><th>Property</th><th>Status</th></tr></thead><tbody>
@@ -912,6 +915,8 @@ function tourMsg(t,kind){
   const P=prop(t.propertyId)||S.properties[0]||{};const addr=P.address?`\nAddress: ${P.address}`:'';
   const when=`${fmtWD(t.date)} at ${fmtT(t.time)}`;const days=nightsBetween(TODAY,t.date);
   const rel=t.date===TODAY?'today':days===1?'tomorrow':'on '+fmtWD(t.date);
+  const pg=P.links&&P.links.page?`\nPhotos & videos: ${P.links.page}`:'';
+  if(kind==='followup')return`Hi ${firstName(t.name)}, thank you for touring Sahvana Ranch! It was lovely meeting you. Do you have any questions, or would you like us to hold your date?${pg}\nJust reply here — happy to help.\n— Sahvana Ranch`;
   return kind==='reminder'
     ?`Hi ${firstName(t.name)}, a friendly reminder of your Sahvana Ranch tour ${rel} at ${fmtT(t.time)}.${addr}\nPlease reply here if anything changes. See you then!\n— Sahvana Ranch`
     :`Hi ${firstName(t.name)}, your tour of Sahvana Ranch is confirmed for ${when}.${addr}\nPlease reply here if anything changes. See you soon!\n— Sahvana Ranch`;
@@ -920,11 +925,11 @@ function msgLinks(phone,text){const d=phoneDigits(phone);if(!d)return null;
   return{sms:`sms:+${d}${isIOS?'&':'?'}body=${encodeURIComponent(text)}`,wa:`https://wa.me/${d}?text=${encodeURIComponent(text)}`}}
 function msgSection(t){
   if(t.status==='cancelled')return'';
-  const kind=t._kind||(nightsBetween(TODAY,t.date)<=1&&t.date>=TODAY&&t.confirmSent?'reminder':'confirmation');t._kind=kind;
+  const kind=t._kind||(t.date<TODAY?'followup':nightsBetween(TODAY,t.date)<=1&&t.date>=TODAY&&t.confirmSent?'reminder':'confirmation');t._kind=kind;
   const text=t._text??tourMsg(t,kind);const L=msgLinks(t.phone,text);
-  const sent=[t.confirmSent?`Confirmation sent ${fmtD(t.confirmSent.slice(0,10))} by ${t.confirmVia||'text'}`:'',t.reminderSent?`Reminder sent ${fmtD(t.reminderSent.slice(0,10))} by ${t.reminderVia||'text'}`:''].filter(Boolean).join(' · ');
+  const sent=[t.confirmSent?`Confirmation sent ${fmtD(t.confirmSent.slice(0,10))} by ${t.confirmVia||'text'}`:'',t.reminderSent?`Reminder sent ${fmtD(t.reminderSent.slice(0,10))} by ${t.reminderVia||'text'}`:'',t.followupSent?`Follow-up sent ${fmtD(t.followupSent.slice(0,10))} by ${t.followupVia||'text'}`:''].filter(Boolean).join(' · ');
   return`<div class="sec s-msg" id="msgSec"><h4><span class="dot" style="background:#1f8a83"></span>Message the visitor</h4>
-   <div class="chips" style="margin-bottom:10px"><button class="chip ${kind==='confirmation'?'on':''}" data-mk="confirmation">Confirmation</button><button class="chip ${kind==='reminder'?'on':''}" data-mk="reminder">Reminder</button></div>
+   <div class="chips" style="margin-bottom:10px"><button class="chip ${kind==='confirmation'?'on':''}" data-mk="confirmation">Confirmation</button><button class="chip ${kind==='reminder'?'on':''}" data-mk="reminder">Reminder</button><button class="chip ${kind==='followup'?'on':''}" data-mk="followup">Follow-up</button></div>
    <textarea class="msgtxt" id="msgTxt" aria-label="Message">${esc(text)}</textarea>
    ${L?`<div class="msgbtns"><a id="sendSms" data-via="text" href="${esc(L.sms)}" style="background:#1f8a83"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Text</a><a id="sendWa" data-via="WhatsApp" href="${esc(L.wa)}" target="_blank" rel="noopener" style="background:#1fa855"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.1.1.7-.1 1.4z"/></svg>WhatsApp</a></div>`
      :`<p class="warn" style="margin:8px 0 0">Add the visitor’s phone number above (with area code) to send this.</p>`}
@@ -1168,11 +1173,11 @@ function tCard(b,g){const c=calc(b),k=look(b),tel=String(b.phone||'').replace(/[
    <div class="meta">${meta.map(esc).join('<br>')}</div>
    <div class="tags">${b.status==='inquiry'?tag('var(--hold)','On hold'):tag(pl.c,pl.l==='Paid'?'Paid':pl.l)}${needsContract(b)&&b.status!=='inquiry'?conTag(b):''}</div>
    <div class="tacts"><button data-tmsg="${esc(b.id)}">Message</button>${tel?`<a href="tel:${esc(tel)}">Call</a>`:''}</div></div>`}
-function tourTCard(t){const tel=String(t.phone||'').replace(/[^\d+]/g,'');
+function tourTCard(t){const tel=String(t.phone||'').replace(/[^\d+]/g,'');const past=t.date<TODAY,s=past&&(!t.status||t.status==='scheduled')?TST.completed:TST[t.status]||TST.scheduled;
   return`<div class="tcard" data-tour="${esc(t.id)}" role="button" tabindex="0">
-   <div class="top">${avatar(t.name)}<div class="who"><b>${esc(t.name||'Visitor')}</b><span class="when">Tour ${esc(dayWord(t.date))} at ${esc(fmtT(t.time))}</span></div></div>
+   <div class="top">${avatar(t.name)}<div class="who"><b>${esc(t.name||'Visitor')}</b><span class="when">${past?`Toured ${esc(fmtWD(t.date))}`:`Tour ${esc(dayWord(t.date))} at ${esc(fmtT(t.time))}`}</span></div>${past?`<span style="margin-left:auto">${tag(s.c,s.l)}</span>`:''}</div>
    <div class="meta">${esc([+t.people?t.people+' people':'',t.interest||'',t.eventDate?'for '+fmtDY(t.eventDate):''].filter(Boolean).join(' · '))}</div>
-   <div class="tacts"><button data-tourmsg="${esc(t.id)}">Message</button>${tel?`<a href="tel:${esc(tel)}">Call</a>`:''}</div></div>`}
+   ${past&&t.followupSent?`<div class="meta">Followed up ${esc(fmtD(t.followupSent.slice(0,10)))}</div>`:''}<div class="tacts"><button data-tourmsg="${esc(t.id)}">${past&&t.status!=='booked'?'Follow up':'Message'}</button>${tel?`<a href="tel:${esc(tel)}">Call</a>`:''}</div></div>`}
 function today(){
   const G=todayGroups();if(!todayTab||!G.some(g=>g.k===todayTab))todayTab=(G.find(g=>g.list.length)||G[0]).k;
   const g=G.find(x=>x.k===todayTab);const hr=new Date().getHours();
@@ -1394,7 +1399,7 @@ function render(){
   const focusQ=document.activeElement?.id==='q',focusN=document.activeElement?.id==='nq';
   v.innerHTML=VIEWS[view]();
   if(view==='bookings'){$('#when').value=when;$('#statusF').value=statusF;if(focusQ){const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
-  if(view==='tours')$('#tourWhen').value=tourWhen;
+  if(view==='tours'&&$('#tourWhen'))$('#tourWhen').value=tourWhen;
   if(view==='notes')setTimeout(()=>$('#todayNotes')?.scrollIntoView({block:'start'}),30);
   if(view==='notes'&&focusN){const i=$('#nq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 }
@@ -1423,12 +1428,13 @@ $('#view').addEventListener('click',e=>{
   if(t.dataset.tour){openTour(t.dataset.tour);return}
   if(t.dataset.id){openBooking(t.dataset.id);if(t.dataset.pay)setTimeout(()=>$('#paySec')?.scrollIntoView({block:'start'}),40);return}
   if(t.dataset.day){if(!needProp())openDay(t.dataset.day);return}
-  if(t.dataset.tk){todayTab=t.dataset.tk;render();return}
+  if(t.dataset.tk){if(t.dataset.tk==='tours'){location.hash='tours';window.scrollTo(0,0);return}todayTab=t.dataset.tk;render();return}
   if(t.dataset.remind){openBooking(t.dataset.remind);if(draft){draft._bkind='reminder';delete draft._btext;refreshBMsg()}setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.dataset.askven){const id=t.dataset.askven;openBooking(id);if(draft&&templatesFor(draft).some(x=>x.id==='vendors')){draft._bkind='t:vendors';delete draft._btext;refreshBMsg()}setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.dataset.venopen){openBooking(t.dataset.venopen);setTimeout(()=>$('#venSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.dataset.depref){const b=S.bookings.find(x=>x.id===t.dataset.depref);if(!b)return;if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Tap to confirm';return}save('bookings',{...b,depositRefunded:true}).then(()=>{toast('Deposit marked as refunded');render()}).catch(()=>{});return}
   if(t.dataset.tmsg){openBooking(t.dataset.tmsg);setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
+  if(t.dataset.tw){tourWhen=t.dataset.tw;render();window.scrollTo(0,0);return}
   if(t.dataset.tourmsg){openTour(t.dataset.tourmsg);setTimeout(()=>$('#msgSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.id==='venueEdit'){openVenueEdit();return}
   if(t.id==='vsCopy'){copy($('#vs_text').value);return}
