@@ -141,6 +141,7 @@ details summary{cursor:pointer;font-weight:700;padding:10px 0}
 textarea.msgtxt{width:100%;min-height:118px;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;resize:vertical}
 /* notes */
 .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tnotes{margin-top:26px}.tnh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.tnh h3{margin:0;font-size:20px}
 .ncard{display:flex;flex-direction:column;gap:4px;text-align:left;background:light-dark(#fff7dc,#33290f);border:0;border-top:5px solid #c99a1a;border-radius:14px;padding:12px 14px;cursor:pointer;color:inherit;min-height:120px}
 .ncard b{font-size:16.5px;line-height:1.25}
 .ncard p{margin:0;font-size:14.5px;color:var(--soft);white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
@@ -370,7 +371,6 @@ textarea.notebody{width:100%;min-height:46vh;font:inherit;font-size:16px;line-he
     <a href="#bookings" data-v="bookings">Bookings</a>
     <a href="#tours" data-v="tours">Tours</a>
     <a href="#payments" data-v="payments">Payments</a>
-    <a href="#notes" data-v="notes">Notes</a>
     <a href="#venue" data-v="venue">Venue</a>
     <a href="#guests" data-v="guests">Guests</a>
     <a href="#properties" data-v="properties">Properties</a>
@@ -742,7 +742,7 @@ function openSheet(kind){
   const B=(id,col,t,sub)=>`<button class="srow" data-sheet="${id}"><span class="dot" style="background:${col}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[id]||''}</svg></span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
   $('#modal').style.setProperty('--mc','var(--ink)');
   $('#modal').innerHTML=`<div class="vh"><h2>${kind==='more'?'Menu':'Add'}</h2><button class="x" id="cancel" aria-label="Close">✕</button></div><div class="sheet list">${kind==='more'
-    ?B('venue','#c2416b','Venue &amp; share','Photos, details and links for guests')+B('tours','var(--tour)','Tours','Scheduled visits')+B('notes','#b8860b','Notes','To-dos, contacts, ideas')+B('guests','#1f8a83','Guests','Everyone who has stayed')+B('properties','var(--block)','Properties &amp; prices','Rates, hall price, deposit, limits')+B('import','#e0565b','Import from Airbnb','Bring in Airbnb reservations')
+    ?B('venue','#c2416b','Venue &amp; share','Photos, details and links for guests')+B('tours','var(--tour)','Tours','Scheduled visits')+B('guests','#1f8a83','Guests','Everyone who has stayed')+B('properties','var(--block)','Properties &amp; prices','Rates, hall price, deposit, limits')+B('import','#e0565b','Import from Airbnb','Bring in Airbnb reservations')
     +B('backup','#1f8a83','Backup &amp; log out','Download or restore a backup')
     :B('book','var(--book)','New booking','Guest, dates, hall, price')+B('tour','var(--tour)','Schedule tour','Date, time, visitor')+B('pay','var(--paid)','Record payment','See who still owes')+B('block','var(--block)','Block dates','Grey out days on the calendar')+B('note','#b8860b','New note','To-dos, contacts, ideas')}</div>`;
   $('#ov').classList.add('on');
@@ -1138,8 +1138,18 @@ function today(){
   <div class="hello"><h2>${hi}!</h2><p>${bits.length?esc(bits.join(' · ')):'Nothing happening this week — a good time to plan.'}</p></div>
   <div class="pills">${G.map(x=>`<button class="pill ${x.k===todayTab?'on':''}" data-tk="${x.k}">${esc(x.l)}<span class="n">${x.list.length}</span></button>`).join('')}</div>
   ${g.list.length?`<div class="tcards">${g.k==='tours'?g.list.map(tourTCard).join(''):g.list.map(b=>tCard(b,g.k)).join('')}</div>`
-   :`<div class="tempty">${{out:'Nobody is checking out today or tomorrow.',stay:'No guests are staying right now.',soon:'No arrivals in the next 7 days.',up:'Nothing booked in the coming weeks yet.',tours:'No tours scheduled.',hold:'No pending requests.'}[g.k]}</div>`}`;
+   :`<div class="tempty">${{out:'Nobody is checking out today or tomorrow.',stay:'No guests are staying right now.',soon:'No arrivals in the next 7 days.',up:'Nothing booked in the coming weeks yet.',tours:'No tours scheduled.',hold:'No pending requests.'}[g.k]}</div>`}
+  ${todayNotes()}`;
 }
+let notesAll=false;
+function todayNotes(){
+  const list=[...S.notes].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||String(b.updated||'').localeCompare(String(a.updated||'')));
+  const show=notesAll?list:list.slice(0,4);
+  return`<div class="tnotes" id="todayNotes"><div class="tnh"><h3>Notes</h3><button class="btn small" id="noteAdd">+ Add note</button></div>
+  ${list.length?`<div class="notes">${show.map(n=>{const ti=noteTitle(n);const body=String(n.text||'').trim();const rest=String(n.title||'').trim()?body:body.split('\n').slice(1).join('\n').trim();
+    return`<button class="ncard" data-note="${esc(n.id)}">${n.pinned?'<span class="pin">Pinned</span>':''}<b>${esc(ti)}</b>${rest?`<p>${esc(rest)}</p>`:''}<small>${esc(noteWhen(n))}</small></button>`}).join('')}</div>
+  ${list.length>4?`<button class="btn small" id="notesMore" style="margin-top:10px">${notesAll?'Show fewer':`Show all ${list.length} notes`}</button>`:''}`
+  :`<div class="tempty" style="padding:18px">To-dos, vendor contacts, maintenance reminders. Tap “+ Add note”.</div>`}</div>`}
 
 /* ---------- Venue (shareable details) ---------- */
 const LINKS=[['page','Photo page','#9e2f50'],['instagram','Instagram','#c13584'],['youtube','YouTube','#e62117'],['website','Website','#1f8a83'],['airbnb','Airbnb','#e0565b']];
@@ -1242,7 +1252,7 @@ function drawVenueEdit(){const v=vdraft;const P=prop(v.pid)||{};
   <div class="foot"><div><button class="btn" id="cancel2">Close</button><button class="btn pri" id="vSave">Save</button></div></div>`}
 
 /* ---------- render ---------- */
-const VIEWS={today,venue,calendar,bookings,tours,payments,notes,guests,properties};
+const VIEWS={today,venue,calendar,bookings,tours,payments,notes:today,guests,properties};
 function render(){
   banner();kpis();
   for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.dataset.v===view);
@@ -1254,6 +1264,7 @@ function render(){
   v.innerHTML=VIEWS[view]();
   if(view==='bookings'){$('#when').value=when;$('#statusF').value=statusF;if(focusQ){const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
   if(view==='tours')$('#tourWhen').value=tourWhen;
+  if(view==='notes')setTimeout(()=>$('#todayNotes')?.scrollIntoView({block:'start'}),30);
   if(view==='notes'&&focusN){const i=$('#nq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 }
 function route(){const h=location.hash.slice(1);view=VIEWS[h]?h:'today';render()}
@@ -1289,6 +1300,7 @@ $('#view').addEventListener('click',e=>{
   if(t.id==='vsCopyLink'){copy(location.origin+'/venue');return}
   if(t.id==='imp'){openImport();return}
   if(t.id==='noteAdd'){openNote(null);return}
+  if(t.id==='notesMore'){notesAll=!notesAll;render();return}
   if(t.dataset.note){openNote(t.dataset.note);return}
   if(t.id==='bkDown'){location.href='/api/backup';toast('Downloading backup…');return}
   if(t.id==='tourAdd'){if(!needProp())openTour(null);return}
