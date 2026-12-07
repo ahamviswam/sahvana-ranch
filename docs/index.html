@@ -15,14 +15,14 @@
 <link rel="icon" href="photos/house-01-front.jpg">
 <meta name="description" content="A modern ranch stay with a private pool and event hall on 8.7 acres in Gunter, TX">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE warm, clear, friendly — a guest deciding where to host their family's celebration
    IDEA an Airbnb-style listing for one special place: photos first, then the facts guests scan for
    PICTURE the hall ceremony photo as a full-bleed cover, then swipeable galleries
    COLOUR AND TYPE white, near-black text, one coral accent #e8553f; Figtree throughout, Fraunces only for the name
    LAYOUT cover → title + stats → highlights → photos → house → hall → availability → good to know → location → links; sticky bottom bar */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#222,#f2f2f2);--mut:light-dark(#6a6a6a,#a8a8a8);--line:light-dark(#e6e6e6,#333);--soft:light-dark(#f7f7f7,#1e1e1e);--brand:#e8553f}
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f5,#13110e);--ink:light-dark(#1f1b16,#f3ede4);--mut:light-dark(#7a7166,#b3a99b);--line:light-dark(#e6ded1,#3a342c);--soft:light-dark(#f3eee6,#1d1a16);--brand:light-dark(#1f1b16,#f3ede4);--gold:#b8955a;--serif:'Cormorant Garamond',Georgia,'Times New Roman',serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
@@ -119,16 +119,50 @@ footer{padding:24px 20px 120px;text-align:center;color:var(--mut);font-size:14px
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 @media(min-width:900px){.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:start}}
+
+/* ===== luxury finish ===== */
+body{letter-spacing:.005em}
+.i{stroke:var(--gold);stroke-width:1.4}
+.lrow .i:last-child{stroke:var(--mut)}
+.cover{height:min(86vh,780px);min-height:460px}
+.cover::after{background:linear-gradient(180deg,rgba(15,12,9,.35) 0%,rgba(15,12,9,0) 28%,rgba(15,12,9,0) 45%,rgba(15,12,9,.72) 100%)}
+.cin{position:absolute;left:0;right:0;bottom:clamp(34px,7vh,70px);z-index:1;text-align:center;color:#fff;padding:0 20px}
+.cin h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,84px);line-height:1;letter-spacing:.01em;margin:0;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.rule{display:block;width:64px;height:1px;background:#d9bd84;margin:16px auto 14px}
+.cin .loc1{color:rgba(255,255,255,.9);font-size:16.5px;margin:0}
+.ttl{text-align:center;padding-top:22px;padding-bottom:18px}
+.stats{font-size:16px;color:var(--ink)}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,5vw,38px);line-height:1.1;letter-spacing:.005em;margin-bottom:8px}
+h3{font-family:var(--serif);font-weight:600;font-size:24px}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+.hl b,.know b,.lrow b{font-weight:600}
+.chips span{border-color:var(--gold);color:var(--ink);font-weight:500;background:transparent}
+.gal,.gal img{border-radius:6px}
+.bedc{border-color:var(--line);background:var(--bg);border-radius:8px}
+.bedc b{font-family:var(--serif);font-size:20px;font-weight:600}
+.offers li{border-bottom:1px solid var(--line)}
+.av{border-radius:10px;border-color:var(--line);box-shadow:0 10px 30px rgba(31,27,22,.08);background:var(--bg)}
+.avh b{font-family:var(--serif);font-size:22px;font-weight:600}
+.avg button.today::after{background:var(--gold)}
+.cta{border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;letter-spacing:.03em}
+.cta.dark{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.bar{background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bar b{font-family:var(--serif);font-size:19px;font-weight:600}
+footer{font-family:var(--serif);font-size:17px}
+.cta:focus-visible,.gnav:focus-visible,.lrow:focus-visible,#lb button:focus-visible,#barGo:focus-visible{outline-color:var(--gold)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar{transition:none}}
 </style>
 </head>
 <body>
 <header class="cover">
   <img src="photos/sahvana-01.jpg" alt="Wedding ceremony set up in the Sahvana Ranch event hall" fetchpriority="high">
+  <div class="cin">
+    <h1>Sahvana Ranch</h1>
+    <span class="rule" aria-hidden="true"></span>
+    <p class="loc1">Ranch house &amp; event hall · Gunter, Texas</p>
+  </div>
 </header>
 <div class="w ttl">
-  <h1>Sahvana Ranch</h1>
-  <p class="loc1">Ranch house &amp; event hall · Gunter, Texas</p>
   <p class="stats"><span>15 guests</span><span>4 bedrooms</span><span>3.5 baths</span></p>
   <p class="stats" style="margin-top:2px"><span>Event hall for 120–130 guests</span></p>
 </div>

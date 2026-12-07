@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Sahvana Ranch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a calm front-desk tool for a small host — quick to add, easy to scan, money-accurate.
    IDEA: a colour-coded reservation book: every kind of entry wears the same colour everywhere.
@@ -22,10 +22,10 @@
    COLOUR and TYPE: white ground, ink, five task colours; Figtree throughout.
    LAYOUT: four big task buttons, figures strip, tabs, then the working view. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#121212);--panel:light-dark(#f7f7f7,#1e1e1e);--line:light-dark(#e6e6e6,#333333);
---ink:light-dark(#222222,#f2f2f2);--soft:light-dark(#6a6a6a,#a8a8a8);--brand:#e8553f;
---book:#3d7fd9;--inq:#e08a00;--paid:#14935f;--hold:#e08a00;--block:#7a7a7a;--tour:#7b5cf0;--hall:#e0457b;--owe:light-dark(#d93a3a,#ff8a8f);
---bookT:light-dark(#e9f1fc,#172a45);--paidT:light-dark(#e4f5ec,#123a2a);--holdT:light-dark(#fdf1dc,#3d2d12);--blockT:light-dark(#f0f0f0,#2a2a2a);--tourT:light-dark(#f1edff,#2a2150);--hallT:light-dark(#fde8f0,#44182c);--oweT:light-dark(#fde6ea,#43192330)}
+--bg:light-dark(#fbf9f5,#13110e);--panel:light-dark(#f3eee6,#1d1a16);--line:light-dark(#e6ded1,#3a342c);
+--ink:light-dark(#1f1b16,#f3ede4);--soft:light-dark(#7a7166,#b3a99b);--brand:light-dark(#9a7638,#d2b27a);--gold:#b8955a;
+--book:#4a6fa5;--inq:#c08a2e;--paid:#2f7d5b;--hold:#c08a2e;--block:#8c8378;--tour:#7a4e8c;--hall:#b5566e;--owe:light-dark(#b33a3a,#f08a8a);
+--bookT:light-dark(#eaeff6,#1b2638);--paidT:light-dark(#e6f1eb,#16302a);--holdT:light-dark(#f8eedb,#3a2e17);--blockT:light-dark(#efebe5,#2a2621);--tourT:light-dark(#f2ebf4,#2e2133);--hallT:light-dark(#f7e9ed,#3a1d25);--oweT:light-dark(#fde6ea,#43192330)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -361,6 +361,35 @@ header .wrap{position:relative}
  .pbtns{display:none!important}
  .sheet.list{margin-top:10px}
 }
+
+/* ===== luxury finish (kept last so it wins) ===== */
+.hero{background:#1f1b16}
+.hero b{font-family:var(--serif);font-weight:600;font-size:clamp(28px,3.6vw,38px);letter-spacing:.01em}
+.av{font-family:var(--serif);font-weight:700;font-size:22px}
+.ncard{background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--gold);box-shadow:var(--shadow)}
+.pin{background:transparent;color:var(--brand);border:1px solid var(--gold);font-weight:600}
+:root{--serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--shadow:0 1px 2px rgba(31,27,22,.04),0 8px 24px rgba(31,27,22,.06)}
+header h1,.hello h2,main h2,#modal h2,.modal h2,.vsec h3,.tnh h3,.vhero h2{font-family:var(--serif)!important;font-weight:600!important;letter-spacing:.005em}
+header h1{font-size:clamp(30px,4vw,40px)!important}
+.hello h2{font-size:clamp(30px,3.6vw,36px)!important}
+main h2{font-size:clamp(26px,3vw,32px)}
+.tnh h3,.vsec h3{font-size:24px}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tabs a.on{color:var(--ink);border-color:var(--gold)}
+.ttile{background:var(--bg);border-color:var(--line);border-left-color:var(--c);box-shadow:var(--shadow)}
+.ttile b{font-family:var(--serif);font-size:30px!important;font-weight:700;line-height:1.05}
+.ttile.on{border-color:var(--ink);border-left-color:var(--c);box-shadow:0 0 0 1px var(--ink),var(--shadow)}
+.hadd{background:var(--ink)!important;color:var(--bg)!important;box-shadow:0 6px 18px rgba(31,27,22,.18)!important;letter-spacing:.02em}
+.hadd::first-letter{color:var(--gold)}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:600px){
+ .bnav{background:color-mix(in srgb,var(--bg) 94%,transparent)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:var(--line)!important;box-shadow:0 10px 30px rgba(31,27,22,.14)!important}
+ .bnav button.on{color:var(--ink)!important}
+ .bnav button.on svg{color:var(--gold)}
+ .bnav .bplus i{background:linear-gradient(145deg,#2b251e,#15120e)!important;color:#d9bd84!important;box-shadow:0 6px 16px rgba(21,18,14,.35)!important}
+ .ttile b{font-size:26px!important}
+ header h1{font-size:28px!important}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -455,7 +484,7 @@ const hallTxt=b=>{if(!b.hallOn||!(b.hallDays||[]).length)return'';const d=[...b.
 const stayDays=b=>{const out=[];if(!b.checkIn||!b.checkOut)return out;for(let d=b.checkIn;d<=b.checkOut;d=addDays(d,1)){out.push(d);if(out.length>60)break}return out};
 const CST={none:{l:'Not sent',c:'#6b7280'},sent:{l:'Sent · waiting',c:'var(--hold)'},signed:{l:'Signed',c:'var(--paid)'}};
 const needsContract=b=>counts(b)&&b.source!=='Airbnb';
-const conTag=b=>needsContract(b)?(b.contractStatus==='signed'?`<span class="tag" style="background:var(--paid)">Contract signed</span>`:b.contractStatus==='sent'?`<span class="tag" style="background:var(--hold)">Contract sent</span>`:`<span class="tag" style="background:#6b7280">Contract not sent</span>`):'';
+const conTag=b=>needsContract(b)?(b.contractStatus==='signed'?`<span class="tag" style="background:var(--paid)">Contract signed</span>`:b.contractStatus==='sent'?`<span class="tag" style="background:var(--hold)">Contract sent</span>`:`<span class="tag" style="background:#8c8378">Contract not sent</span>`):'';
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 let assets=null;
 const isPhone=()=>{try{return window.matchMedia('(max-width:600px)').matches}catch(e){return false}};
@@ -1095,7 +1124,7 @@ async function saveNote(){if(!ndraft||!$('#n_text'))return;const n=ndraft;const 
 /* ---------- Today (Airbnb-style home) ---------- */
 const fileUrl=id=>'/files/'+encodeURIComponent(id);
 let todayTab=null;
-const AVC=['#2b3a8c','#c2416b','#1f8a83','#b0602a','#6a4fb3','#3a7bd5','#5b7a1e','#9b3d8c'];
+const AVC=['#3b4a5e','#5b6b4f','#7a5c3c','#6e4a5e','#4f6a6a','#8a6a3a','#5a5248','#6b5a7a'];
 function avatar(name){const n=String(name||'?').trim();const parts=n.split(/[\s\/\-]+/).filter(Boolean);
   const ini=((parts[0]||'?')[0]+(parts.length>1?parts[parts.length-1][0]:'')).toUpperCase();
   let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return`<span class="av" style="background:${AVC[h%AVC.length]}">${esc(ini)}</span>`}
