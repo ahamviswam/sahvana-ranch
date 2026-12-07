@@ -216,8 +216,7 @@ footer{font-family:var(--serif);font-size:17px}
 
   <section id="photos">
     <h2>Celebrations at the ranch</h2>
-    <p class="sub">Front yard, backyard and the event hall first, then real events hosted here. Swipe each row, or tap a photo to see it full screen.</p>
-    <h3>The grounds &amp; event hall</h3><div id="g-venue"></div>
+    <p class="sub">Real events hosted here. Swipe each row, or tap a photo to see it full screen.</p>
     <h3>Wedding ceremonies</h3><div id="g-ceremony"></div>
     <h3>Receptions</h3><div id="g-reception"></div>
     <h3>Haldi &amp; mehendi</h3><div id="g-haldi"></div>
@@ -273,7 +272,7 @@ footer{font-family:var(--serif);font-size:17px}
 <div id="lb" role="dialog" aria-label="Photo viewer"><img id="lbi" alt=""><button id="lbx" aria-label="Close">✕</button><button id="lbp" aria-label="Previous photo">‹</button><button id="lbn" aria-label="Next photo">›</button><div id="lbc"></div></div>
 <script>
 {
-const EV=g=>Array.from({length:{"ceremony": 10, "reception": 8, "haldi": 6, "outdoor": 12, "venue": 6, "party": 5}[g]},(_,i)=>`photos/${g}-${String(i+1).padStart(2,'0')}.jpg`);
+const EV=g=>Array.from({length:{"ceremony": 10, "reception": 8, "haldi": 6, "outdoor": 12, "party": 5}[g]},(_,i)=>`photos/${g}-${String(i+1).padStart(2,'0')}.jpg`);
 const HOUSE=['01-front','02-backyard-pool','03-patio','04-living-room','05-kitchen','06-dining','07-master-bedroom','08-master-bath','09-upstairs-living','10-bedroom-3','11-powder-room'].map(n=>`photos/house-${n}.jpg`);
 const $=s=>document.querySelector(s);
 function gal(el,list,label){
@@ -363,7 +362,7 @@ fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d
  let sx=null;box.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
  box.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)step(dx<0?1:-1)});
  document.addEventListener('keydown',e=>{if(!box.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});}
-gal($('#g-venue'),EV('venue'),'The ranch and event hall');gal($('#g-party'),EV('party'),'Birthdays and baby showers');gal($('#g-ceremony'),EV('ceremony'),'Wedding ceremonies');gal($('#g-reception'),EV('reception'),'Receptions');gal($('#g-haldi'),EV('haldi'),'Haldi and mehendi');gal($('#g-outdoor'),EV('outdoor'),'Outdoor celebrations');
+gal($('#g-party'),EV('party'),'Birthdays and baby showers');gal($('#g-ceremony'),EV('ceremony'),'Wedding ceremonies');gal($('#g-reception'),EV('reception'),'Receptions');gal($('#g-haldi'),EV('haldi'),'Haldi and mehendi');gal($('#g-outdoor'),EV('outdoor'),'Outdoor celebrations');
 $('#barGo').addEventListener('click',e=>{e.preventDefault();if($('#barGo').dataset.msg){$('#avGo').click();window.open($('#avGo').href,'_blank','noopener')}else $('#avail').scrollIntoView({behavior:'smooth',block:'start'})});
 /* hide the bottom bar while the calendar is on screen; highlight the current tab */
 const bar=$('#bar');
