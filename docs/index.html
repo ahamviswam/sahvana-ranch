@@ -152,7 +152,7 @@ footer{margin:56px 0 0;padding:26px max(5vw,18px) 40px;border-top:1px solid var(
       <div class="avh"><button id="avPrev" aria-label="Previous month">‹</button><b id="avMon"></b><button id="avNext" aria-label="Next month">›</button></div>
       <div class="avg" id="avGrid" role="grid"></div>
       <div class="avleg"><span><i style="background:var(--ink)"></i>Your dates</span><span><i style="background:light-dark(#d0d0d0,#555)"></i>Booked</span><span id="avUpd"></span></div>
-      <div class="avpick"><p id="avTxt">Select a check-in date<small>Check-in 3 PM · check-out 11 AM</small></p><a class="cta" id="avGo" href="https://ig.me/m/sahvana_ranch" target="_blank" rel="noopener">Message us</a></div>
+      <div class="avpick"><p id="avTxt">Select a check-in date<small>Check-in 3 PM · check-out 11 AM</small></p><a class="cta" id="avGo" href="https://www.instagram.com/sahvana_ranch/" target="_blank" rel="noopener">Message us</a></div>
     </div>
   </section>
 
@@ -232,7 +232,7 @@ function draw(){
     if(k<T)c.push('past');else if(booked.has(k)&&!(ci&&!co&&k>ci&&firstBlocked(ci)===k))c.push('x');
     if(k===T)c.push('today');if(k===ci||k===co)c.push('sel');else if(ci&&co&&k>ci&&k<co)c.push('mid');
     h+=`<button data-d="${k}" class="${c.join(' ')}" ${k<T?'disabled':''} aria-label="${fmt(k)}${c.includes('x')?', booked':''}">${d}</button>`}
-  $('#avGrid').innerHTML=h;summary()}
+  $('#avGrid').innerHTML=h;summary();avLink()}
 function firstBlocked(a){for(let x=parse(a);;x.setDate(x.getDate()+1)){const k=iso(x);if(booked.has(k)&&k>a)return k;if(k>iso(last))return null}}
 function summary(){const t=$('#avTxt');
   if(!ci){t.innerHTML='Select a check-in date<small>Check-in 3 PM · check-out 11 AM</small>';return}
@@ -247,8 +247,12 @@ $('#avGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-
   draw()});
 $('#avPrev').addEventListener('click',()=>{mon.setMonth(mon.getMonth()-1);draw()});
 $('#avNext').addEventListener('click',()=>{mon.setMonth(mon.getMonth()+1);draw()});
-$('#avGo').addEventListener('click',()=>{const msg=ci&&co?`Hi! Is Sahvana Ranch available from ${fmt(ci)} to ${fmt(co)}? We're planning a `:`Hi! I'd like to check availability at Sahvana Ranch for `;
-  try{navigator.clipboard.writeText(msg).then(()=>toast('Message copied. Paste it in the chat.'),()=>{})}catch(x){}});
+const WA=''; /* WhatsApp number, digits only with country code, e.g. 19725550142 */
+function avMsg(){return ci&&co?`Hi! Is Sahvana Ranch available from ${fmt(ci)} to ${fmt(co)}? We're planning a `:`Hi! I'd like to check availability at Sahvana Ranch for `}
+function avLink(){const a=$('#avGo');if(WA){a.href=`https://wa.me/${WA}?text=${encodeURIComponent(avMsg())}`;a.textContent='Message us on WhatsApp'}}
+$('#avGo').addEventListener('click',()=>{if(WA){avLink();return}
+  const m=avMsg();try{navigator.clipboard.writeText(m).catch(()=>{})}catch(x){}
+  toast('Your dates are copied. On our Instagram, tap Message and paste.')});
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 load(AV_FALLBACK);
 fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d)load(d)}).catch(()=>{});
