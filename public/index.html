@@ -323,6 +323,18 @@ textarea.notebody{width:100%;min-height:46vh;font:inherit;font-size:16px;line-he
  .bnav button.on{color:var(--ink)}
 }
 
+
+.todo{margin:18px 0 6px}.todo h3{margin:0 0 8px;font-size:20px}
+.titem{display:flex;align-items:center;gap:12px;justify-content:space-between;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--bg)}
+.titem b{display:block;font-size:15.5px}.titem small{display:block;color:var(--soft);font-size:13.5px}.titem .btn{flex:none;text-decoration:none}
+.cleaner{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.clist h4{margin:18px 0 6px;font-size:15px;color:var(--soft);font-weight:700}
+.crow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;background:var(--bg)}
+.crow.same{border-color:var(--owe)}.crow .ct{flex:none;width:72px;font-weight:700;font-size:14px}.crow b{display:block}.crow small{color:var(--soft);font-size:13.5px}.crow .tag{margin-left:auto;flex:none}
+.vend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto auto;gap:8px;align-items:end;margin-bottom:8px}
+.vend .tgl{margin:0 0 10px;white-space:nowrap}
+.qtot{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.qtot b{font-size:26px;font-family:var(--serif,inherit)}.qtot small{width:100%;color:var(--soft)}
+@media(max-width:600px){.cleaner{grid-template-columns:minmax(0,1fr)}.vend{grid-template-columns:minmax(0,1fr) auto auto}.vend label:nth-child(2){grid-column:1/-1;order:-1}.vend .tgl{font-size:14px}}
 /* ===== clean phone shell (kept last so it wins) ===== */
 .hmenu{display:none}
 .ttiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:4px 0 16px}
@@ -404,6 +416,7 @@ main h2{font-size:clamp(26px,3vw,32px)}
     <a href="#calendar" data-v="calendar">Calendar</a>
     <a href="#bookings" data-v="bookings">Bookings</a>
     <a href="#payments" data-v="payments">Payments</a>
+    <a href="#cleaning" data-v="cleaning">Cleaning</a>
     <a href="#venue" data-v="venue">Venue</a>
     <a href="#properties" data-v="properties">Properties</a>
   </nav>
@@ -770,13 +783,13 @@ function drawView(){
 }
 function openSheet(kind){
   draft=null;tdraft=null;pdraft=null;imp=null;
-  const SI={book:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',tour:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',pay:'<rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10.5h19M6.5 15h4"/>',block:'<circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6"/>',note:'<path d="M5 19h4L19.5 8.5l-4-4L5 15z"/>',ask:'<path d="M4 5.5h16v10H10l-4.5 4v-4H4z"/>',venue:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 16-5-5-8 8"/>',guests:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',properties:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/>',import:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',backup:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>'};SI.tours=SI.tour;SI.notes=SI.note;
+  const SI={book:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',quote:'<path d="M7 3h8l4 4v14H7z"/><path d="M10 12h6M10 16h4"/>',cleaning:'<path d="M4 20h16M7 20l2-9h6l2 9M10 11V4h4v7"/>',tour:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',pay:'<rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10.5h19M6.5 15h4"/>',block:'<circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6"/>',note:'<path d="M5 19h4L19.5 8.5l-4-4L5 15z"/>',ask:'<path d="M4 5.5h16v10H10l-4.5 4v-4H4z"/>',venue:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 16-5-5-8 8"/>',guests:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',properties:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/>',import:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',backup:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>'};SI.tours=SI.tour;SI.notes=SI.note;
   const B=(id,col,t,sub)=>`<button class="srow" data-sheet="${id}"><span class="dot" style="background:${col}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[id]||''}</svg></span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
   $('#modal').style.setProperty('--mc','var(--ink)');
   $('#modal').innerHTML=`<div class="vh"><h2>${kind==='more'?'Menu':'Add'}</h2><button class="x" id="cancel" aria-label="Close">✕</button></div><div class="sheet list">${kind==='more'
-    ?B('venue','#c2416b','Venue &amp; share','Photos, details and links for guests')+B('properties','var(--block)','Properties &amp; prices','Rates, hall price, deposit, limits')+B('import','#e0565b','Import from Airbnb','Bring in Airbnb reservations')
+    ?B('venue','#c2416b','Venue &amp; share','Photos, details and links for guests')+B('cleaning','var(--book)','Cleaning schedule','Who cleans what, and when')+B('properties','var(--block)','Properties &amp; prices','Rates, hall price, deposit, limits')+B('import','#e0565b','Import from Airbnb','Bring in Airbnb reservations')
     +B('backup','#1f8a83','Backup &amp; log out','Download or restore a backup')
-    :B('book','var(--book)','New booking','Guest, dates, hall, price')+B('tour','var(--tour)','Schedule tour','Date, time, visitor')+B('pay','var(--paid)','Record payment','See who still owes')+B('block','var(--block)','Block dates','Grey out days on the calendar')+B('note','#b8860b','New note','To-dos, contacts, ideas')}</div>`;
+    :B('book','var(--book)','New booking','Guest, dates, hall, price')+B('tour','var(--tour)','Schedule tour','Date, time, visitor')+B('pay','var(--paid)','Record payment','See who still owes')+B('block','var(--block)','Block dates','Grey out days on the calendar')+B('quote','#9a7638','Price quote','Work out a price and send it')+B('note','#b8860b','New note','To-dos, contacts, ideas')}</div>`;
   $('#ov').classList.add('on');
 }
 function overlaps(d){return S.bookings.filter(b=>b.id!==d.id&&live(b)&&b.propertyId===d.propertyId&&b.checkIn<d.checkOut&&b.checkOut>d.checkIn)}
@@ -827,6 +840,8 @@ function drawForm(){
    <label class="field">Event type<input id="f_hallEvent" value="${esc(d.hallEvent)}" placeholder="Birthday, wedding, reunion…" list="evList"></label>
    <label class="field">Event guests${prop(d.propertyId)?.hallMax?` · up to ${esc(prop(d.propertyId).hallMax)}`:""}<input type="number" inputmode="decimal" min="0" id="f_hallGuests" value="${esc(d.hallGuests||'')}"></label></div>
    <datalist id="evList"><option value="Birthday party"><option value="Wedding"><option value="Wedding reception"><option value="Baby shower"><option value="Family reunion"><option value="Corporate event"></datalist>`:''}</div>
+  <div class="sec s-ven" id="venSec"><h4><span class="dot" style="background:var(--hall)"></span>Vendors &amp; insurance</h4>
+   <div id="vends">${vendRows()}</div><button class="btn small" id="addVend">+ Add vendor</button><div id="vendSum">${vendSum()}</div></div>
   <div class="sec s-price"><h4><span class="dot" style="background:var(--hold)"></span>Price</h4><div class="grid3">
    <label class="field">House · per night ($)<input type="number" inputmode="decimal" min="0" id="f_rate" value="${esc(d.rate)}"></label>
    <label class="field">Cleaning fee ($)<input type="number" inputmode="decimal" min="0" id="f_cleaning" value="${esc(d.cleaning)}"></label>
@@ -1003,7 +1018,7 @@ function drawProp(){const p=pdraft,isNew=!S.properties.some(x=>x.id===p.id);
   <div class="sec"><h4>Property colour (edge of calendar bars when you have more than one)</h4><div class="chips">${PCOLORS.map(c=>`<button class="chip ${c===p.color?'on':''}" data-c="${c}" aria-label="Colour ${c}"><span class="dot" style="background:${c};width:18px;height:18px"></span></button>`).join('')}</div></div>
   <div class="foot"><div>${isNew?'':`<button class="btn danger" id="pdelB">${delArm?'Tap again to delete':'Delete property'}</button>`}</div><div><button class="btn" id="cancel">Close</button><button class="btn pri" id="psave">Save</button></div></div>`}
 
-function closeModal(){$('#ov').classList.remove('on');draft=null;pdraft=null;tdraft=null;imp=null;vdraft=null}
+function closeModal(){$('#ov').classList.remove('on');draft=null;pdraft=null;tdraft=null;imp=null;vdraft=null;qdraft=null}
 function needProp(){if(!S.properties.length){toast('Add a property first');location.hash='properties';return true}return false}
 
 /* ---------- day picker ---------- */
@@ -1172,6 +1187,7 @@ function today(){
     return`<button class="ttile ${x.k===todayTab?'on':''}" data-tk="${x.k}" style="--c:${col}"><span>${esc(x.l)}</span><b>${x.list.length}</b><small>${esc(hint)}</small></button>`}).join('')}</div>
   ${g.list.length?`<div class="tcards">${g.k==='tours'?g.list.map(tourTCard).join(''):g.list.map(b=>tCard(b,g.k)).join('')}</div>`
    :`<div class="tempty">${{out:'Nobody is checking out today or tomorrow.',stay:'No guests are staying right now.',soon:'No arrivals in the next 7 days.',up:'Nothing booked in the next 6 weeks yet.',tours:'No tours scheduled.',hold:'No pending requests.'}[g.k]}</div>`}
+  ${todoHtml()}
   ${todayNotes()}`;
 }
 let notesAll=false;
@@ -1186,6 +1202,86 @@ function todayNotes(){
 
 /* ---------- Venue (shareable details) ---------- */
 const LINKS=[['page','Photo page','#9e2f50'],['instagram','Instagram','#c13584'],['youtube','YouTube','#e62117'],['website','Website','#1f8a83'],['airbnb','Airbnb','#e0565b']];
+
+/* ===== operations: to-do, cleaning, vendors, quotes ===== */
+const VTYPES=['Decorator','Caterer','Photographer / videographer','DJ','Bartender','Makeup artist','Mehendi artist','Priest','Rentals','Other'];
+let qdraft=null;
+function todoItems(){
+  const out=[],bs=S.bookings.filter(b=>inFilter(b)&&counts(b)&&b.status!=='inquiry');
+  for(const b of bs){const c=calc(b);
+    if(c.balance>0.5&&b.checkOut>=TODAY&&b.checkIn<=addDays(TODAY,14))
+      out.push({k:'pay',d:b.checkIn,c:'var(--owe)',t:`${b.guest||'Guest'} owes ${money(c.balance)}`,s:b.checkIn<=TODAY?'Staying now':`Arrives ${dayWord(b.checkIn)} · ${fmtD(b.checkIn)}`,btn:`<button class="btn small" data-remind="${esc(b.id)}">Send reminder</button>`});
+    if(c.dep>0&&!b.depositRefunded&&c.paid>0&&b.checkOut<=TODAY&&b.checkOut>=addDays(TODAY,-45))
+      out.push({k:'dep',d:b.checkOut,c:'var(--hold)',t:`Refund ${money(c.dep)} deposit to ${b.guest||'guest'}`,s:`Checked out ${fmtD(b.checkOut)}`,btn:`<button class="btn small" data-depref="${esc(b.id)}">Mark refunded</button>`});
+    if(b.hallOn&&(b.hallDays||[]).length&&b.checkIn>=TODAY&&b.checkIn<=addDays(TODAY,21)){const v=b.vendors||[];
+      if(!v.length)out.push({k:'ven',d:b.checkIn,c:'var(--hall)',t:`Ask ${firstName(b.guest)} for the vendor list`,s:`Hall ${hallTxt(b)} · no vendors recorded yet`,btn:`<button class="btn small" data-askven="${esc(b.id)}">Ask</button>`});
+      else{const n=v.filter(x=>!x.insured).length;if(n)out.push({k:'ven',d:b.checkIn,c:'var(--hall)',t:`${n} vendor${n>1?'s':''} without insurance · ${b.guest||'Guest'}`,s:`Hall ${hallTxt(b)}`,btn:`<button class="btn small" data-venopen="${esc(b.id)}">Check</button>`})}}
+  }
+  const cl=cleanings(TODAY,addDays(TODAY,1));
+  if(cl.length)out.push({k:'cl',d:TODAY,c:'var(--book)',t:`${cl.length} cleaning${cl.length>1?'s':''} today/tomorrow`,s:cl.map(x=>`${x.where} ${x.date===TODAY?'today':'tomorrow'}${x.same?' (same-day check-in)':''}`).join(' · '),btn:`<a class="btn small" href="#cleaning">Schedule</a>`});
+  return out.sort((a,b)=>a.d.localeCompare(b.d));
+}
+function todoHtml(){const it=todoItems();if(!it.length)return'';
+  return`<div class="todo"><h3>Needs your attention</h3>${it.map(x=>`<div class="titem" style="--c:${x.c}"><div><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div>${x.btn}</div>`).join('')}</div>`}
+function cleanings(from,to){const out=[];
+  for(const b of S.bookings){if(!counts(b)||!inFilter(b))continue;
+    if(b.checkOut>=from&&b.checkOut<=to){const nxt=S.bookings.find(o=>o.id!==b.id&&counts(o)&&o.propertyId===b.propertyId&&o.checkIn===b.checkOut);
+      out.push({date:b.checkOut,time:'11:00 AM',where:'House',who:b.guest||'Guest',same:!!nxt,next:nxt?nxt.guest:'',id:b.id})}
+    if(b.hallOn){const hd=[...(b.hallDays||[])].sort();for(const d of hd){if(hd.includes(addDays(d,1)))continue;const c=addDays(d,1);
+      if(c>=from&&c<=to){const nxtHall=S.bookings.find(o=>counts(o)&&o.propertyId===b.propertyId&&o.hallOn&&(o.hallDays||[]).includes(c));
+        out.push({date:c,time:'7:00 AM',where:'Event hall',who:b.guest||'Guest',same:!!nxtHall,next:nxtHall?nxtHall.guest:'',id:b.id})}}}
+  }
+  return out.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+}
+function cleanMsg(list){const P=defProp();return`Hi${P.cleanerName?' '+firstName(P.cleanerName):''}! Upcoming cleanings at Sahvana Ranch:\n\n`+list.map(x=>`• ${fmtWD(x.date)}, ${x.time}: ${x.where}${x.same?' (guests arriving the same day, please finish by 2 PM)':''}`).join('\n')+`\n\nPlease confirm. Thank you!`}
+function cleaning(){const P=defProp();const list=cleanings(TODAY,addDays(TODAY,60));const two=list.filter(x=>x.date<=addDays(TODAY,14));
+  const ml=msgLinks(P.cleanerPhone,cleanMsg(two));let last='';
+  return`<div class="bar" style="margin-top:6px"><h2 style="margin:0;font-size:24px">Cleaning schedule</h2></div>
+  <p class="note" style="margin:4px 0 14px">Made automatically from your bookings: the house is cleaned on each check-out day (11 AM) and the event hall the morning after the last hall day (7 AM).</p>
+  <div class="cleaner"><label class="field">Cleaner's name<input id="cl_name" value="${esc(P.cleanerName||'')}" placeholder="e.g. Maria"></label>
+   <label class="field">Cleaner's phone<input id="cl_phone" type="tel" inputmode="tel" value="${esc(P.cleanerPhone||'')}" placeholder="+1 (972) 555-0142"></label></div>
+  ${two.length?`<div class="msgbtns" style="margin:10px 0 18px">${ml?`<a href="${esc(ml.wa)}" target="_blank" rel="noopener" style="background:#1fa855">Send next 2 weeks on WhatsApp</a><a href="${esc(ml.sms)}" style="background:#1f8a83">Text</a>`:`<a href="#" data-clneed="1" style="background:#9aa3b5">Add the cleaner's phone to send</a>`}</div>`:''}
+  ${list.length?`<div class="clist">${list.map(x=>{const h=x.date!==last?`<h4>${esc(x.date===TODAY?'Today':x.date===addDays(TODAY,1)?'Tomorrow':fmtWD(x.date))}</h4>`:'';last=x.date;
+    return h+`<div class="crow ${x.same?'same':''}" data-id="${esc(x.id)}" role="button" tabindex="0"><span class="ct">${esc(x.time)}</span><div><b>${esc(x.where)}</b><small>After ${esc(x.who)}${x.same?` · ${esc(x.next||'next guest')} arrives same day`:''}</small></div>${x.same?'<span class="tag" style="background:var(--owe)">Same day</span>':''}</div>`}).join('')}</div>`
+   :`<div class="tempty">No cleanings in the next 60 days.</div>`}`}
+function vendRows(){const v=draft.vendors||[];return v.map((x,i)=>`<div class="vend" data-vi="${i}">
+  <label class="field">Type<select data-vk="type">${VTYPES.map(o=>`<option ${o===x.type?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
+  <label class="field">Name / phone / Instagram<input data-vk="name" value="${esc(x.name||'')}" placeholder="e.g. Urvi Decor · @urvi.decor"></label>
+  <label class="tgl"><input type="checkbox" data-vk="insured" ${x.insured?'checked':''}> Insurance received</label>
+  <button class="btn small danger" data-vrm2="${i}" aria-label="Remove vendor">✕</button></div>`).join('')||'<p class="note" style="margin:0 0 8px">No vendors yet. Add each one as the guest sends them.</p>'}
+function vendSum(){const v=draft.vendors||[];if(!v.length)return'';const n=v.filter(x=>x.insured).length;return`<p class="note" style="margin:8px 0 0"><b>${n} of ${v.length}</b> vendors have sent insurance${n<v.length?' · still waiting on '+v.filter(x=>!x.insured).map(x=>x.type).join(', '):' · all set ✓'}</p>`}
+function openQuote(){draft=null;tdraft=null;pdraft=null;imp=null;vdraft=null;const P=defProp();const ci=addDays(TODAY,30);
+  qdraft={name:'',phone:'',checkIn:ci,checkOut:addDays(ci,2),hallDays:[addDays(ci,1)],rate:P.rate||800,hallRate:P.hallRate||1700,cleaning:P.cleaning||0,deposit:P.deposit||0,discount:0,event:'',propertyId:P.id,_text:null};
+  drawQuote();$('#ov').classList.add('on');$('#ov').scrollTop=0}
+function qBooking(){const q=qdraft;return{checkIn:q.checkIn,checkOut:q.checkOut,rate:+q.rate||0,hallOn:q.hallDays.length>0,hallDays:q.hallDays,hallRate:+q.hallRate||0,cleaning:+q.cleaning||0,otherFees:0,discount:+q.discount||0,deposit:+q.deposit||0,taxPct:0,status:'inquiry',payments:[]}}
+function quoteText(){const q=qdraft,c=calc(qBooking());const hd=[...q.hallDays].sort();
+  return`Hi ${firstName(q.name)},\n\nThank you for your interest in Sahvana Ranch! Here is your quote${q.event?' for your '+q.event:''}:\n\n• House: ${fmtDY(q.checkIn)} – ${fmtDY(q.checkOut)} (${c.n} night${c.n==1?'':'s'} × ${money(+q.rate)}) = ${money(c.lodging)}\n`+(hd.length?`• Event hall: ${hd.map(fmtD).join(', ')} (${hd.length} day${hd.length>1?'s':''} × ${money(+q.hallRate)}) = ${money(c.hall)}\n`:'')+(+q.cleaning?`• Cleaning: ${money(+q.cleaning)}\n`:'')+(+q.discount?`• Discount: −${money(+q.discount)}\n`:'')+`\nTotal: ${money(c.total)}`+(c.dep?`\nRefundable security deposit: ${money(c.dep)}\nAmount to pay: ${money(c.due)}`:'')+`\n\nPhotos, videos and available dates: ${safeUrl((venueProfile().v.links||{}).page)||''}\n\nTo hold the dates, just reply and we'll send the booking details form. Happy to answer any questions!\n— Sahvana Ranch`}
+function drawQuote(){const q=qdraft,c=calc(qBooking());const text=q._text??quoteText();const ml=msgLinks(q.phone,text);
+  $('#modal').style.setProperty('--mc','var(--ink)');
+  $('#modal').innerHTML=`<div class="vh"><h2>Price quote</h2><button class="x" id="cancel" aria-label="Close">✕</button></div>
+  <div class="sec"><div class="grid2"><label class="field">Guest name<input id="q_name" value="${esc(q.name)}" autocapitalize="words"></label>
+   <label class="field">Phone<input id="q_phone" type="tel" inputmode="tel" value="${esc(q.phone)}" placeholder="+1 (972) 555-0142"></label>
+   <label class="field">Check-in<input id="q_checkIn" type="date" value="${esc(q.checkIn)}"></label>
+   <label class="field">Check-out<input id="q_checkOut" type="date" value="${esc(q.checkOut)}"></label>
+   <label class="field">Event (optional)<input id="q_event" value="${esc(q.event)}" placeholder="wedding, birthday…"></label></div>
+   <p class="note" style="margin:12px 0 6px">Event hall days (tap to add or remove):</p>
+   <div class="chips" id="qHall">${stayDays(q).map(x=>`<button class="chip ${q.hallDays.includes(x)?'on':''}" data-qhd="${x}">${esc(fmtWD(x))}</button>`).join('')}</div>
+   <div class="grid3" style="margin-top:12px"><label class="field">House / night ($)<input id="q_rate" type="number" inputmode="decimal" value="${esc(q.rate)}"></label>
+   <label class="field">Hall / day ($)<input id="q_hallRate" type="number" inputmode="decimal" value="${esc(q.hallRate)}"></label>
+   <label class="field">Cleaning ($)<input id="q_cleaning" type="number" inputmode="decimal" value="${esc(q.cleaning)}"></label>
+   <label class="field">Deposit ($)<input id="q_deposit" type="number" inputmode="decimal" value="${esc(q.deposit)}"></label>
+   <label class="field">Discount ($)<input id="q_discount" type="number" inputmode="decimal" value="${esc(q.discount)}"></label></div>
+   <div class="qtot" id="qTot"><span>Total</span><b>${money(c.total)}</b>${c.dep?`<small>+ ${money(c.dep)} refundable deposit = ${money(c.due)}</small>`:''}</div></div>
+  <div class="sec"><h4>Message</h4><textarea class="msgtxt" id="q_text" aria-label="Quote message">${esc(text)}</textarea>
+   <div class="msgbtns" id="qBtns">${ml?`<a href="${esc(ml.wa)}" target="_blank" rel="noopener" style="background:#1fa855">WhatsApp</a><a href="${esc(ml.sms)}" style="background:#1f8a83">Text</a>`:`<a href="#" data-qneed="1" style="background:#9aa3b5">WhatsApp</a><a href="#" data-qneed="1" style="background:#9aa3b5">Text</a>`}</div></div>
+  <div class="foot"><div><button class="btn" id="qCopy">Copy</button></div><div><button class="btn" id="cancel">Close</button><button class="btn pri" id="qHold">Save on hold</button></div></div>`}
+function qRefresh(){const q=qdraft;if(!q)return;const c=calc(qBooking());const tot=$('#qTot');if(tot)tot.innerHTML=`<span>Total</span><b>${money(c.total)}</b>${c.dep?`<small>+ ${money(c.dep)} refundable deposit = ${money(c.due)}</small>`:''}`;
+  if(q._text==null){const ta=$('#q_text');if(ta)ta.value=quoteText()}const ml=msgLinks(q.phone,$('#q_text')?.value||'');const bx=$('#qBtns');
+  if(bx)bx.innerHTML=ml?`<a href="${esc(ml.wa)}" target="_blank" rel="noopener" style="background:#1fa855">WhatsApp</a><a href="${esc(ml.sms)}" style="background:#1f8a83">Text</a>`:`<a href="#" data-qneed="1" style="background:#9aa3b5">WhatsApp</a><a href="#" data-qneed="1" style="background:#9aa3b5">Text</a>`}
+document.addEventListener('change',async e=>{const id=e.target.id;
+  if(id==='cl_phone'||id==='cl_name'){const P=defProp();if(!P.id)return;let v=e.target.value.trim();if(id==='cl_phone')v=fmtPhone(v,true);
+    const k=id==='cl_phone'?'cleanerPhone':'cleanerName';if((P[k]||'')===v)return;try{await save('properties',{...P,[k]:v});toast('Saved');render()}catch(x){}}});
+
 function venueShareMsg(P,v){
   const facts=[P.maxGuests?`• House sleeps up to ${P.maxGuests} guests`:'',P.hallMax?`• Event hall for up to ${P.hallMax} guests`:''].filter(Boolean);
   const inc=String(v.included||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>'• '+x);
@@ -1287,7 +1383,7 @@ function drawVenueEdit(){const v=vdraft;const P=prop(v.pid)||{};
   <div class="foot"><div><button class="btn" id="cancel2">Close</button><button class="btn pri" id="vSave">Save</button></div></div>`}
 
 /* ---------- render ---------- */
-const VIEWS={today,venue,calendar,bookings,tours,payments,notes:today,guests:bookings,properties};
+const VIEWS={today,venue,cleaning,calendar,bookings,tours,payments,notes:today,guests:bookings,properties};
 function render(){
   banner();kpis();
   for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.dataset.v===view);
@@ -1313,6 +1409,8 @@ $('#fab').addEventListener('click',()=>openSheet('add'));
 try{window.matchMedia('(max-width:600px)').addEventListener('change',()=>render())}catch(e){}
 $('#view').addEventListener('click',e=>{
   if(e.target.closest('.tacts a'))return;
+  const cn=e.target.closest('a[data-clneed]');if(cn){e.preventDefault();toast("Add the cleaner's phone first");$('#cl_phone')?.focus();return}
+  const crow=e.target.closest('.crow[data-id]');if(crow){openBooking(crow.dataset.id);return}
   const nd=e.target.closest('a[data-vneed]');if(nd){e.preventDefault();toast('Type their phone number first');$('#vs_phone')?.focus();return}
   const vm=e.target.closest('[data-vmode]');if(vm){vshare.mode=vm.dataset.vmode;vshare.text=null;render();return}
   const gn=e.target.closest('.gnav');if(gn){galStep(gn.parentElement.querySelector('.gal'),gn.classList.contains('gnext')?1:-1);return}
@@ -1326,6 +1424,10 @@ $('#view').addEventListener('click',e=>{
   if(t.dataset.id){openBooking(t.dataset.id);if(t.dataset.pay)setTimeout(()=>$('#paySec')?.scrollIntoView({block:'start'}),40);return}
   if(t.dataset.day){if(!needProp())openDay(t.dataset.day);return}
   if(t.dataset.tk){todayTab=t.dataset.tk;render();return}
+  if(t.dataset.remind){openBooking(t.dataset.remind);if(draft){draft._bkind='reminder';delete draft._btext;refreshBMsg()}setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
+  if(t.dataset.askven){const id=t.dataset.askven;openBooking(id);if(draft&&templatesFor(draft).some(x=>x.id==='vendors')){draft._bkind='t:vendors';delete draft._btext;refreshBMsg()}setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
+  if(t.dataset.venopen){openBooking(t.dataset.venopen);setTimeout(()=>$('#venSec')?.scrollIntoView({block:'start'}),80);return}
+  if(t.dataset.depref){const b=S.bookings.find(x=>x.id===t.dataset.depref);if(!b)return;if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Tap to confirm';return}save('bookings',{...b,depositRefunded:true}).then(()=>{toast('Deposit marked as refunded');render()}).catch(()=>{});return}
   if(t.dataset.tmsg){openBooking(t.dataset.tmsg);setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.dataset.tourmsg){openTour(t.dataset.tourmsg);setTimeout(()=>$('#msgSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.id==='venueEdit'){openVenueEdit();return}
@@ -1367,6 +1469,11 @@ $('#modal').addEventListener('input',e=>{
   if(PHONE_IDS.includes(e.target.id)&&!(e.inputType||'').startsWith('delete')){const f=fmtPhone(e.target.value);if(f!==e.target.value){e.target.value=f;try{e.target.setSelectionRange(f.length,f.length)}catch(x){}}}
   if(ndraft&&$('#n_text')){if(e.target.id==='n_title')ndraft.title=e.target.value;if(e.target.id==='n_text')ndraft.text=e.target.value}
   const id=e.target.id||'';
+  if(qdraft&&id.startsWith('q_')){if(id==='q_text'){qdraft._text=e.target.value;qRefresh();return}qdraft[id.slice(2)]=e.target.value;
+    if(id==='q_checkIn'&&qdraft.checkOut<=qdraft.checkIn){qdraft.checkOut=addDays(qdraft.checkIn,1);$('#q_checkOut').value=qdraft.checkOut}
+    if(id==='q_checkIn'||id==='q_checkOut'){const ok=stayDays(qdraft);qdraft.hallDays=qdraft.hallDays.filter(x=>ok.includes(x));$('#qHall').innerHTML=ok.map(x=>`<button class="chip ${qdraft.hallDays.includes(x)?'on':''}" data-qhd="${x}">${esc(fmtWD(x))}</button>`).join('')}
+    qRefresh();return}
+  if(draft){const vr=e.target.closest('.vend');if(vr&&e.target.dataset.vk&&e.target.dataset.vk!=='insured'){draft.vendors[+vr.dataset.vi][e.target.dataset.vk]=e.target.value;return}}
   if(draft){
     if(id.startsWith('f_')){draft[id.slice(2)]=e.target.value;if(id==='f_phone'||id==='f_guest')delete draft._btext;
       if(id==='f_checkIn'&&draft.checkOut<=draft.checkIn){draft.checkOut=addDays(draft.checkIn,1);$('#f_checkOut').value=draft.checkOut}
@@ -1402,6 +1509,7 @@ $('#modal').addEventListener('change',e=>{
   if(imp&&e.target.id==='impFile'){const f=e.target.files&&e.target.files[0];if(f){const r=new FileReader();r.onload=()=>loadImport(String(r.result||''));r.readAsText(f)}return}
   if(imp&&e.target.id==='impProp'){imp.propertyId=e.target.value;return}
   if(draft&&e.target.id==='depRef'){draft.depositRefunded=e.target.checked;return}
+  if(draft&&e.target.dataset&&e.target.dataset.vk){const vr=e.target.closest('.vend');if(vr){const v=draft.vendors[+vr.dataset.vi];v[e.target.dataset.vk]=e.target.dataset.vk==='insured'?e.target.checked:e.target.value;$('#vendSum').innerHTML=vendSum()}return}
   if(draft&&e.target.id==='conUp'){const f=e.target.files&&e.target.files[0];if(!f||!assets)return;const msg=$('#conMsg');if(msg)msg.textContent='Uploading…';
     assets.upload(f).then(r=>{if(!draft)return;draft.contractFiles=draft.contractFiles||[];draft.contractFiles.push({id:r.id,name:f.name,date:TODAY});if(draft.contractStatus!=='signed'){draft.contractStatus='signed'}drawForm();$('#conSec')?.scrollIntoView({block:'nearest'});toast('Attached — tap Save to keep it')}).catch(()=>{if(msg)msg.textContent='Upload failed — try again (PDF under 20 MB)'});return}
   if(draft&&e.target.id==='hallOn'){draft.hallOn=e.target.checked;if(draft.hallOn&&!(draft.hallDays||[]).length)draft.hallDays=[draft.checkIn];drawForm();$('#hallSec')?.scrollIntoView({block:'nearest'});return}
@@ -1419,7 +1527,16 @@ $('#modal').addEventListener('click',e=>{
   if(saved)save('tours',{...saved,[k+'Sent']:stamp,[k+'Via']:via}).catch(()=>{});
 });
 $('#modal').addEventListener('click',async e=>{
+  const qn=e.target.closest('a[data-qneed]');if(qn){e.preventDefault();toast('Type their phone number first');$('#q_phone')?.focus();return}
   const t=e.target.closest('button');if(!t)return;
+  if(qdraft&&$('#q_text')){
+    if(t.dataset.qhd){const x=t.dataset.qhd,a=qdraft.hallDays,i=a.indexOf(x);if(i>=0)a.splice(i,1);else a.push(x);t.classList.toggle('on',i<0);qRefresh();return}
+    if(t.id==='qCopy'){copy($('#q_text').value);return}
+    if(t.id==='qHold'){const q=qdraft,P=prop(q.propertyId)||defProp();const b={id:uid(),propertyId:P.id,guest:q.name,phone:q.phone?fmtPhone(q.phone,true):'',email:'',guests:P.maxGuests||'',source:'Direct',status:'inquiry',checkIn:q.checkIn,checkOut:q.checkOut,rate:+q.rate||0,cleaning:+q.cleaning||0,deposit:+q.deposit||0,otherFees:0,discount:+q.discount||0,taxPct:0,hallOn:q.hallDays.length>0,hallDays:[...q.hallDays],hallRate:+q.hallRate||0,hallEvent:q.event,hallGuests:0,payments:[],notes:'Quote sent '+fmtDY(TODAY),created:TODAY,contractStatus:'none'};
+      qdraft=null;closeModal();try{await save('bookings',b);toast('Saved as on hold');openBooking(b.id)}catch(x){}return}
+  }
+  if(draft&&t.id==='addVend'){draft.vendors=draft.vendors||[];draft.vendors.push({type:'Decorator',name:'',insured:false});$('#vends').innerHTML=vendRows();$('#vendSum').innerHTML=vendSum();$('#vends .vend:last-child input[data-vk=name]')?.focus();return}
+  if(draft&&t.dataset.vrm2!=null){draft.vendors.splice(+t.dataset.vrm2,1);$('#vends').innerHTML=vendRows();$('#vendSum').innerHTML=vendSum();return}
   if(ndraft&&$('#n_text')){
     if(t.id==='ndone'||t.id==='ndone2'){saveNote();return}
     if(t.id==='ndel'){if(!delArm){delArm=true;t.textContent='Tap again to delete';return}const id=ndraft.id;ndraft=null;closeModal();await remove('notes',id);toast('Note deleted');return}
@@ -1443,6 +1560,7 @@ $('#modal').addEventListener('click',async e=>{
     if(a==='block'){if(!needProp())openBooking(null,null,'blocked');else closeModal();return}
     if(a==='import'){closeModal();openImport();return}
     if(a==='note'){openNote(null);return}
+    if(a==='quote'){if(!needProp())openQuote();else closeModal();return}
     closeModal();location.hash=a==='pay'?'payments':a==='backup'?'properties':a;window.scrollTo(0,0);return}
   if(draft&&t.id==='vEdit'){drawForm();$('#ov').scrollTop=0;return}
   if(draft&&t.id==='vPay'){draft.payments=draft.payments||[];draft.payments.push({date:TODAY,amount:'',method:'Zelle'});drawForm();setTimeout(()=>{$('#paySec')?.scrollIntoView({block:'start'});$('#pays .pay:last-child input[data-k=amount]')?.focus()},60);return}
