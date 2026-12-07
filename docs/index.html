@@ -449,17 +449,17 @@ fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d
  box.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)step(dx<0?1:-1)});
  document.addEventListener('keydown',e=>{if(!box.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});}
 const ALB=[{k:'house',t:'The house',l:HOUSE,c:0},{k:'ceremony',t:'Wedding ceremonies',l:EV('ceremony'),c:0},{k:'reception',t:'Receptions',l:EV('reception'),c:0},{k:'haldi',t:'Haldi & mehendi',l:EV('haldi'),c:0},{k:'outdoor',t:'Outdoor celebrations',l:EV('outdoor'),c:0},{k:'party',t:'Birthdays, showers & parties',l:EV('party'),c:0}];
-$('#albums').innerHTML=ALB.map((a,i)=>`<button class="alb" data-al="${i}"><span class="ph"><img src="${a.l[a.c]}" alt="" loading="lazy" decoding="async"></span><b>${a.t.replace('&','&amp;')}</b><span class="n">${a.l.length} photos</span></button>`).join('');
+$('#albums').innerHTML=ALB.map((a,i)=>i===0?'':`<button class="alb" data-al="${i}"><span class="ph"><img src="${a.l[a.c]}" alt="" loading="lazy" decoding="async"></span><b>${a.t.replace('&','&amp;')}</b><span class="n">${a.l.length} photos</span></button>`).join('');
 let AI=-1;
 function openAlb(i,push=true){AI=i;const a=ALB[i];$('#alT').textContent=a.t;$('#alN').textContent=`${a.l.length} photos · Sahvana Ranch`;
   $('#alG').innerHTML=a.l.map((u,j)=>`<img src="${u}" alt="${a.t} photo ${j+1}" loading="${j<4?'eager':'lazy'}" decoding="async" data-j="${j}">`).join('');
-  const n=ALB[(i+1)%ALB.length];$('#alNextT').textContent=n.t;
+  const ni=i===0||i===ALB.length-1?1:i+1;const n=ALB[ni];$('#alNextT').textContent=n.t;
   const v=$('#alv');v.classList.add('on');v.scrollTop=0;document.body.style.overflow='hidden';
   if(push)history.pushState({alb:i},'','#album-'+a.k)}
 function closeAlb(){$('#alv').classList.remove('on');document.body.style.overflow='';AI=-1}
 $('#albums').addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(b)openAlb(+b.dataset.al)});
 $('#alG').addEventListener('click',e=>{const j=e.target.dataset.j;if(j!=null)openLb(ALB[AI].l,+j)});
-$('#alNext').addEventListener('click',()=>openAlb((AI+1)%ALB.length,false));
+$('#alNext').addEventListener('click',()=>openAlb(AI===0||AI===ALB.length-1?1:AI+1,false));
 $('#alBack').addEventListener('click',()=>{if(history.state&&history.state.alb!=null)history.back();else closeAlb()});
 addEventListener('popstate',()=>{if($('#alv').classList.contains('on'))closeAlb()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#alv').classList.contains('on')&&!$('#lb').classList.contains('on'))$('#alBack').click()});
