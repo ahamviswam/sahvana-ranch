@@ -155,7 +155,7 @@ footer{font-family:var(--serif);font-size:17px}
 </head>
 <body>
 <header class="cover">
-  <img src="photos/sahvana-01.jpg" alt="Wedding ceremony set up in the Sahvana Ranch event hall" fetchpriority="high">
+  <img src="photos/ceremony-01.jpg" alt="Wedding ceremony set up in the Sahvana Ranch event hall" fetchpriority="high">
   <div class="cin">
     <h1>Sahvana Ranch</h1>
     <span class="rule" aria-hidden="true"></span>
@@ -179,8 +179,11 @@ footer{font-family:var(--serif);font-size:17px}
 
   <section id="photos">
     <h2>Celebrations at the ranch</h2>
-    <p class="sub">Tap any photo to see it full screen.</p>
-    <div id="g-events"></div>
+    <p class="sub">Real events hosted here. Swipe each row, or tap a photo to see it full screen.</p>
+    <h3>Wedding ceremonies</h3><div id="g-ceremony"></div>
+    <h3>Receptions</h3><div id="g-reception"></div>
+    <h3>Haldi &amp; mehendi</h3><div id="g-haldi"></div>
+    <h3>Outdoor celebrations</h3><div id="g-outdoor"></div>
   </section>
 
   <section id="house">
@@ -234,7 +237,7 @@ footer{font-family:var(--serif);font-size:17px}
 <div id="lb" role="dialog" aria-label="Photo viewer"><img id="lbi" alt=""><button id="lbx" aria-label="Close">✕</button><button id="lbp" aria-label="Previous photo">‹</button><button id="lbn" aria-label="Next photo">›</button><div id="lbc"></div></div>
 <script>
 {
-const EVENTS=Array.from({length:20},(_,i)=>`photos/sahvana-${String(i+1).padStart(2,'0')}.jpg`);
+const EV=g=>Array.from({length:{"ceremony": 10, "reception": 6, "haldi": 4, "outdoor": 7}[g]},(_,i)=>`photos/${g}-${String(i+1).padStart(2,'0')}.jpg`);
 const HOUSE=['01-front','02-backyard-pool','03-patio','04-living-room','05-kitchen','06-dining','07-master-bedroom','08-master-bath','09-upstairs-living','10-bedroom-3','11-powder-room'].map(n=>`photos/house-${n}.jpg`);
 const $=s=>document.querySelector(s);
 function gal(el,list,label){
@@ -305,7 +308,7 @@ $('#avGo').addEventListener('click',()=>{if(WA){avLink();return}
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 load(AV_FALLBACK);
 fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d)load(d)}).catch(()=>{});
-gal($('#g-events'),EVENTS,'Celebrations');
+gal($('#g-ceremony'),EV('ceremony'),'Wedding ceremonies');gal($('#g-reception'),EV('reception'),'Receptions');gal($('#g-haldi'),EV('haldi'),'Haldi and mehendi');gal($('#g-outdoor'),EV('outdoor'),'Outdoor celebrations');
 $('#barGo').addEventListener('click',e=>{e.preventDefault();if($('#barGo').dataset.msg){$('#avGo').click();window.open($('#avGo').href,'_blank','noopener')}else $('#avail').scrollIntoView({behavior:'smooth',block:'start'})});
 /* hide the bottom bar while the calendar is on screen; highlight the current tab */
 const bar=$('#bar');
