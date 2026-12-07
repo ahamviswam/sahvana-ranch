@@ -416,7 +416,6 @@ main h2{font-size:clamp(26px,3vw,32px)}
     <a href="#calendar" data-v="calendar">Calendar</a>
     <a href="#bookings" data-v="bookings">Bookings</a>
     <a href="#payments" data-v="payments">Payments</a>
-    <a href="#cleaning" data-v="cleaning">Cleaning</a>
     <a href="#venue" data-v="venue">Venue</a>
     <a href="#properties" data-v="properties">Properties</a>
   </nav>
@@ -743,6 +742,7 @@ function properties(){
   ${S.properties.length?`<div class="scroll"><table class="stack"><thead><tr><th>Property</th><th class="num">Nightly rate</th><th class="num">Cleaning fee</th><th class="num">Hall / day</th><th class="num">Deposit</th><th class="num">House guests</th><th class="num">Hall guests</th><th class="num">Bookings</th></tr></thead><tbody>
   ${S.properties.map(p=>`<tr data-prop="${esc(p.id)}" style="--c:${esc(p.color)}"><td><b>${esc(p.name)}</b>${p.address?`<br><span class="note">${esc(p.address)}</span>`:''}</td><td class="num">${money(+p.rate||0)}</td><td class="num">${money(+p.cleaning||0)}</td><td class="num">${money(+p.hallRate||0)}</td><td class="num">${money(p.deposit??500)}</td><td class="num">${esc(p.maxGuests||'')}</td><td class="num">${esc(p.hallMax||'')}</td><td class="num">${S.bookings.filter(b=>b.propertyId===p.id&&counts(b)).length}</td></tr>`).join('')}</tbody></table></div>`
   :`<div class="empty">Add the place you rent out to get started.</div>`}
+  ${S.properties.length?`<div id="cleanSec" style="margin-top:34px;padding-top:6px;border-top:1px solid var(--line)">${cleaning()}</div>`:''}
   <h3 class="h">Backup &amp; account</h3>
   <p class="note" style="margin-top:0">Download a full backup (bookings, tours, payments and contract PDFs) now and then and keep it somewhere safe. Restore adds a backup's records back in.</p>
   <div class="chips"><button class="btn small" id="bkDown">Download backup</button><label class="btn small" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup<input type="file" id="bkUp" accept=".json,application/json" hidden></label><a class="btn small" href="/logout" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Log out</a></div>
@@ -787,7 +787,7 @@ function openSheet(kind){
   const B=(id,col,t,sub)=>`<button class="srow" data-sheet="${id}"><span class="dot" style="background:${col}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[id]||''}</svg></span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
   $('#modal').style.setProperty('--mc','var(--ink)');
   $('#modal').innerHTML=`<div class="vh"><h2>${kind==='more'?'Menu':'Add'}</h2><button class="x" id="cancel" aria-label="Close">✕</button></div><div class="sheet list">${kind==='more'
-    ?B('venue','#c2416b','Venue &amp; share','Photos, details and links for guests')+B('cleaning','var(--book)','Cleaning schedule','Who cleans what, and when')+B('properties','var(--block)','Properties &amp; prices','Rates, hall price, deposit, limits')+B('import','#e0565b','Import from Airbnb','Bring in Airbnb reservations')
+    ?B('venue','#c2416b','Venue &amp; share','Photos, details and links for guests')+B('properties','var(--block)','Properties, prices &amp; cleaning','Rates, deposit, cleaning schedule')+B('import','#e0565b','Import from Airbnb','Bring in Airbnb reservations')
     +B('backup','#1f8a83','Backup &amp; log out','Download or restore a backup')
     :B('book','var(--book)','New booking','Guest, dates, hall, price')+B('tour','var(--tour)','Schedule tour','Date, time, visitor')+B('pay','var(--paid)','Record payment','See who still owes')+B('block','var(--block)','Block dates','Grey out days on the calendar')+B('quote','#9a7638','Price quote','Work out a price and send it')+B('note','#b8860b','New note','To-dos, contacts, ideas')}</div>`;
   $('#ov').classList.add('on');
@@ -1240,7 +1240,7 @@ function cleaning(){const P=defProp();const list=cleanings(TODAY,addDays(TODAY,6
   <p class="note" style="margin:4px 0 14px">Made automatically from your bookings: the house is cleaned on each check-out day (11 AM) and the event hall the morning after the last hall day (7 AM).</p>
   <div class="cleaner"><label class="field">Cleaner's name<input id="cl_name" value="${esc(P.cleanerName||'')}" placeholder="e.g. Maria"></label>
    <label class="field">Cleaner's phone<input id="cl_phone" type="tel" inputmode="tel" value="${esc(P.cleanerPhone||'')}" placeholder="+1 (972) 555-0142"></label></div>
-  ${two.length?`<div class="msgbtns" style="margin:10px 0 18px">${ml?`<a href="${esc(ml.wa)}" target="_blank" rel="noopener" style="background:#1fa855">Send next 2 weeks on WhatsApp</a><a href="${esc(ml.sms)}" style="background:#1f8a83">Text</a>`:`<a href="#" data-clneed="1" style="background:#9aa3b5">Add the cleaner's phone to send</a>`}</div>`:''}
+  ${two.length?`<div class="msgbtns" style="margin:10px 0 18px">${ml?`<a href="${esc(ml.wa)}" target="_blank" rel="noopener" style="background:#1fa855">Send next 2 weeks on WhatsApp</a><a href="${esc(ml.sms)}" style="background:#1f8a83">Text</a>`:`<a href="#" data-clneed="1" style="background:#9aa3b5;padding:10px 16px">Add phone to send</a>`}</div>`:''}
   ${list.length?`<div class="clist">${list.map(x=>{const h=x.date!==last?`<h4>${esc(x.date===TODAY?'Today':x.date===addDays(TODAY,1)?'Tomorrow':fmtWD(x.date))}</h4>`:'';last=x.date;
     return h+`<div class="crow ${x.same?'same':''}" data-id="${esc(x.id)}" role="button" tabindex="0"><span class="ct">${esc(x.time)}</span><div><b>${esc(x.where)}</b><small>After ${esc(x.who)}${x.same?` · ${esc(x.next||'next guest')} arrives same day`:''}</small></div>${x.same?'<span class="tag" style="background:var(--owe)">Same day</span>':''}</div>`}).join('')}</div>`
    :`<div class="tempty">No cleanings in the next 60 days.</div>`}`}
@@ -1383,7 +1383,7 @@ function drawVenueEdit(){const v=vdraft;const P=prop(v.pid)||{};
   <div class="foot"><div><button class="btn" id="cancel2">Close</button><button class="btn pri" id="vSave">Save</button></div></div>`}
 
 /* ---------- render ---------- */
-const VIEWS={today,venue,cleaning,calendar,bookings,tours,payments,notes:today,guests:bookings,properties};
+const VIEWS={today,venue,cleaning:properties,calendar,bookings,tours,payments,notes:today,guests:bookings,properties};
 function render(){
   banner();kpis();
   for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.dataset.v===view);
@@ -1398,7 +1398,7 @@ function render(){
   if(view==='notes')setTimeout(()=>$('#todayNotes')?.scrollIntoView({block:'start'}),30);
   if(view==='notes'&&focusN){const i=$('#nq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 }
-function route(){const h=location.hash.slice(1);view=VIEWS[h]?h:'today';render()}
+function route(){const h=location.hash.slice(1);view=h==='cleaning'?'properties':VIEWS[h]?h:'today';render();if(h==='cleaning')setTimeout(()=>$('#cleanSec')?.scrollIntoView({block:'start'}),60)}
 
 /* ---------- events ---------- */
 window.addEventListener('hashchange',route);
