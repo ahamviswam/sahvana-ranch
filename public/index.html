@@ -325,6 +325,13 @@ textarea.notebody{width:100%;min-height:46vh;font:inherit;font-size:16px;line-he
 
 /* ===== clean phone shell (kept last so it wins) ===== */
 .hmenu{display:none}
+.ttiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:4px 0 16px}
+.ttile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:10px 14px;cursor:pointer;color:inherit;font:inherit;box-shadow:var(--shadow);min-width:0}
+.ttile span{font-size:13.5px;color:var(--soft);font-weight:600}
+.ttile b{font-size:24px;line-height:1.15;font-weight:800}
+.ttile small{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ttile.on{border-color:var(--ink);border-left-color:var(--c);box-shadow:0 0 0 1.5px var(--ink)}
+@media(max-width:600px){.ttiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ttile{padding:9px 12px}.ttile b{font-size:21px}}
 header .wrap{position:relative}
 .hadd{position:absolute;right:0;top:4px;min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--brand);color:#fff;font:700 16px/1 inherit;cursor:pointer;box-shadow:0 4px 14px rgba(232,85,63,.3)}
 .srow{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
@@ -1131,7 +1138,9 @@ function today(){
   const {v}=venueProfile();const cover=(v.photos||[])[0];
   return`${propChips()}${cover?`<div class="hero"><img src="${esc(fileUrl(cover.id))}" alt=""><b>${esc(v.title||'Sahvana Ranch')}</b></div>`:''}
   <div class="hello"><h2>${hi}!</h2><p>${bits.length?esc(bits.join(' · ')):'Nothing happening this week — a good time to plan.'}</p></div>
-  <div class="pills">${G.map(x=>`<button class="pill ${x.k===todayTab?'on':''}" data-tk="${x.k}">${esc(x.l)}<span class="n">${x.list.length}</span></button>`).join('')}</div>
+  <div class="ttiles">${G.filter(x=>x.k!=='hold'||x.list.length).map(x=>{const f=x.list[0];const col={out:'var(--book)',stay:'var(--paid)',up:'var(--hall)',tours:'var(--tour)',hold:'var(--hold)'}[x.k];
+    const hint=!f?'Nothing right now':x.k==='tours'?`${f.name||'Visitor'} · ${fmtD(f.date)} ${fmtT(f.time)}`:x.k==='out'?`${f.guest||'Guest'} · ${dayWord(f.checkOut)}`:x.k==='stay'?`${f.guest||'Guest'} · out ${dayWord(f.checkOut)}`:`${f.guest||'Guest'} · ${fmtD(f.checkIn)}`;
+    return`<button class="ttile ${x.k===todayTab?'on':''}" data-tk="${x.k}" style="--c:${col}"><span>${esc(x.l)}</span><b>${x.list.length}</b><small>${esc(hint)}</small></button>`}).join('')}</div>
   ${g.list.length?`<div class="tcards">${g.k==='tours'?g.list.map(tourTCard).join(''):g.list.map(b=>tCard(b,g.k)).join('')}</div>`
    :`<div class="tempty">${{out:'Nobody is checking out today or tomorrow.',stay:'No guests are staying right now.',soon:'No arrivals in the next 7 days.',up:'Nothing booked in the next 6 weeks yet.',tours:'No tours scheduled.',hold:'No pending requests.'}[g.k]}</div>`}
   ${todayNotes()}`;
