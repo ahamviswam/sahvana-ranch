@@ -21,11 +21,11 @@
    IDEA an Airbnb-style listing for one special place: photos first, then the facts guests scan for
    PICTURE the hall ceremony photo as a full-bleed cover, then swipeable galleries
    COLOUR AND TYPE white, near-black text, one coral accent #e8553f; Figtree throughout, Fraunces only for the name
-   LAYOUT cover → title + stats → section tabs → highlights → photos → house → hall → availability → good to know → location → links; sticky bottom bar */
+   LAYOUT cover → title + stats → highlights → photos → house → hall → availability → good to know → location → links; sticky bottom bar */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#222,#f2f2f2);--mut:light-dark(#6a6a6a,#a8a8a8);--line:light-dark(#e6e6e6,#333);--soft:light-dark(#f7f7f7,#1e1e1e);--brand:#e8553f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
+html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 a{color:inherit}
 .i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -34,21 +34,13 @@ a{color:inherit}
 .cover{position:relative;height:min(58vh,560px);min-height:340px;background:#2a2320;overflow:hidden}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 55%,rgba(0,0,0,.55))}
-.cover .all{position:absolute;right:16px;bottom:16px;z-index:1;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:0;background:rgba(255,255,255,.95);color:#222;font-family:inherit;font-weight:600;font-size:14.5px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}
-.cover .all .i{width:18px;height:18px}
 /* title */
-.ttl{padding-top:22px;padding-bottom:6px}
+.ttl{padding-top:22px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;letter-spacing:-.01em}
 .loc1{margin:6px 0 0;font-size:16px;color:var(--mut)}
 .stats{margin:10px 0 0;font-size:16.5px}
 .stats span{white-space:nowrap;display:inline-block}
 .stats span+span::before{content:"·";margin:0 7px;color:var(--mut)}
-/* tabs */
-.tabs{position:sticky;top:0;z-index:15;background:var(--bg);border-bottom:1px solid var(--line);margin-top:16px}
-.tabs .w{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
-.tabs .w::-webkit-scrollbar{display:none}
-.tabs a{flex:none;padding:15px 0 13px;font-weight:600;font-size:15px;text-decoration:none;color:var(--mut);border-bottom:2px solid transparent}
-.tabs a.on{color:var(--ink);border-color:var(--ink)}
 section{padding:28px 0;border-bottom:1px solid var(--line)}
 section:last-of-type{border-bottom:0}
 h2{font-size:22px;font-weight:700;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
@@ -100,7 +92,7 @@ h3{font-size:18px;margin:26px 0 12px}
 .avpick p{margin:0 0 12px;font-weight:700;font-size:16.5px}.avpick small{display:block;color:var(--mut);font-weight:400;font-size:14.5px}
 .cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-family:inherit;font-weight:700;font-size:16.5px;line-height:1;text-decoration:none;cursor:pointer}
 .cta.dark{background:var(--ink);color:var(--bg)}
-.cta:focus-visible,.gnav:focus-visible,.tabs a:focus-visible,.lrow:focus-visible,#lb button:focus-visible,.all:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.cta:focus-visible,.gnav:focus-visible,.lrow:focus-visible,#lb button:focus-visible,#barGo:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 /* lists */
 .know{list-style:none;margin:0;padding:0;display:grid;gap:18px}
 .know li{display:flex;gap:16px}.know .i{margin-top:2px}
@@ -133,16 +125,12 @@ footer{padding:24px 20px 120px;text-align:center;color:var(--mut);font-size:14px
 <body>
 <header class="cover">
   <img src="photos/sahvana-01.jpg" alt="Wedding ceremony set up in the Sahvana Ranch event hall" fetchpriority="high">
-  <button class="all" id="allPh"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>Show all 31 photos</button>
 </header>
 <div class="w ttl">
   <h1>Sahvana Ranch</h1>
   <p class="loc1">Ranch house &amp; event hall · Gunter, Texas</p>
   <p class="stats"><span>15 guests</span><span>4 bedrooms</span><span>3.5 baths</span><span>Hall for 130</span></p>
 </div>
-<nav class="tabs" aria-label="Sections"><div class="w">
-  <a href="#photos">Photos</a><a href="#house">House</a><a href="#hall">Event hall</a><a href="#avail">Availability</a><a href="#info">Good to know</a><a href="#location">Location</a>
-</div></nav>
 <main class="w">
   <section id="top" style="padding-top:22px">
     <ul class="hl">
@@ -215,11 +203,13 @@ const EVENTS=Array.from({length:20},(_,i)=>`photos/sahvana-${String(i+1).padStar
 const HOUSE=['01-front','02-backyard-pool','03-patio','04-living-room','05-kitchen','06-dining','07-master-bedroom','08-master-bath','09-upstairs-living','10-bedroom-3','11-powder-room'].map(n=>`photos/house-${n}.jpg`);
 const $=s=>document.querySelector(s);
 function gal(el,list,label){
-  el.innerHTML=`<div class="galw"><div class="gal" tabindex="0" aria-label="${label}">${list.map((u,i)=>`<img src="${u}" alt="${label} photo ${i+1}" loading="${i<2?'eager':'lazy'}">`).join('')}</div><button class="gnav gprev" aria-label="Previous photo">‹</button><button class="gnav gnext" aria-label="Next photo">›</button><span class="gcount">1 / ${list.length}</span></div>`;
+  el.innerHTML=`<div class="galw"><div class="gal" tabindex="0" aria-label="${label}">${list.map((u,i)=>`<img ${i<2?`src="${u}"`:`data-src="${u}"`} alt="${label} photo ${i+1}" decoding="async">`).join('')}</div><button class="gnav gprev" aria-label="Previous photo">‹</button><button class="gnav gnext" aria-label="Next photo">›</button><span class="gcount">1 / ${list.length}</span></div>`;
   const g=el.querySelector('.gal'),c=el.querySelector('.gcount'),imgs=[...g.querySelectorAll('img')];
   const cur=()=>{if(g.scrollLeft+g.clientWidth>=g.scrollWidth-4)return imgs.length-1;const gl=g.getBoundingClientRect().left;const i=imgs.findIndex(im=>im.getBoundingClientRect().left-gl>=-im.offsetWidth/2);return Math.max(0,i)};
   const go=d=>{let j=cur()+d;if(j>=imgs.length)j=0;if(j<0)j=imgs.length-1;g.scrollTo({left:imgs[j].offsetLeft-imgs[0].offsetLeft,behavior:'smooth'})};
-  g.addEventListener('scroll',()=>{c.textContent=`${cur()+1} / ${imgs.length}`},{passive:true});
+  const fill=()=>{const k=cur();imgs.forEach((im,i)=>{if(i<=k+2&&im.dataset.src){im.src=im.dataset.src;delete im.dataset.src}})};
+  new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){fill();o.disconnect()}},{rootMargin:'400px 0px'}).observe(g);
+  g.addEventListener('scroll',()=>{c.textContent=`${cur()+1} / ${imgs.length}`;fill()},{passive:true});
   el.querySelector('.gprev').addEventListener('click',()=>go(-1));
   el.querySelector('.gnext').addEventListener('click',()=>go(1));
   g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
@@ -281,16 +271,11 @@ let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on
 load(AV_FALLBACK);
 fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d)load(d)}).catch(()=>{});
 gal($('#g-events'),EVENTS,'Celebrations');
-$('#allPh').addEventListener('click',()=>openLb([...EVENTS,...HOUSE],0));
-$('#barGo').addEventListener('click',e=>{if($('#barGo').dataset.msg){e.preventDefault();$('#avGo').click();window.open($('#avGo').href,'_blank','noopener')}});
+$('#barGo').addEventListener('click',e=>{e.preventDefault();if($('#barGo').dataset.msg){$('#avGo').click();window.open($('#avGo').href,'_blank','noopener')}else $('#avail').scrollIntoView({behavior:'smooth',block:'start'})});
 /* hide the bottom bar while the calendar is on screen; highlight the current tab */
 const bar=$('#bar');
 new IntersectionObserver(es=>{for(const e of es)bar.classList.toggle('hide',e.isIntersecting)},{threshold:.25}).observe($('#avail'));
-const tabs=[...document.querySelectorAll('.tabs a')];
-const secs=tabs.map(a=>document.querySelector(a.getAttribute('href')));
-const onScroll=()=>{let k=-1;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<120)k=i});tabs.forEach((a,i)=>a.classList.toggle('on',i===k));
-  const on=tabs[k];if(on){const w=on.parentElement;const l=on.offsetLeft-w.offsetLeft;if(l<w.scrollLeft||l+on.offsetWidth>w.scrollLeft+w.clientWidth)w.scrollTo({left:l-20,behavior:'smooth'})}};
-addEventListener('scroll',onScroll,{passive:true});onScroll();
+
 gal($('#g-house'),HOUSE,'The house');
 }
 </script>
