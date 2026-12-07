@@ -402,6 +402,34 @@ main h2{font-size:clamp(26px,3vw,32px)}
  .ttile b{font-size:26px!important}
  header h1{font-size:28px!important}
 }
+
+/* wordmark + gallery touches */
+header.band h1{font-size:15px!important;letter-spacing:.32em!important;text-transform:uppercase;font-weight:600!important}
+@media(max-width:700px){header.band h1{font-size:14px!important;letter-spacing:.28em!important}}
+.card{border-left-width:4px;padding:14px 16px;border-radius:12px}
+.vsec{margin-top:30px}
+.valbs{display:grid;grid-template-columns:1fr 1fr;gap:22px 14px;margin-top:10px}
+@media(min-width:800px){.valbs{grid-template-columns:repeat(3,1fr);gap:28px 20px}}
+.valb{border:0;padding:0;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.valb .ph{display:block;aspect-ratio:4/5;overflow:hidden;background:var(--panel)}
+.valb img{width:100%;height:100%;object-fit:cover;display:block}
+.valb b{display:block;font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.15;margin-top:9px}
+.valb span.n{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin-top:4px}
+.vmos{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;aspect-ratio:16/9;margin:6px 0 8px;cursor:pointer}
+.vmos img{width:100%;height:100%;object-fit:cover;display:block;min-height:0}.vmos img:first-child{grid-row:span 2}
+@media(max-width:639px){.vmos{grid-template-columns:1fr 1fr;grid-template-rows:2fr 1fr;aspect-ratio:4/5}.vmos img:first-child{grid-column:span 2;grid-row:auto}.vmos img:nth-child(n+4){display:none}}
+.vall{background:none;border:1px solid currentColor;color:inherit;padding:10px 16px;font:600 11.5px/1 inherit;font-family:inherit;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;margin:4px 0 12px}
+#valv{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;display:none}
+#valv.on{display:block}
+#valv .ah{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
+#valv .ah button{border:0;background:none;color:inherit;font:600 12px/1 inherit;font-family:inherit;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;padding:10px 4px}
+#valv .ah span{margin-left:auto;font-family:var(--serif);font-weight:600;font-size:13px;letter-spacing:.3em;text-transform:uppercase}
+#valv h2{font-family:var(--serif);font-weight:600;font-size:clamp(32px,6vw,50px);text-align:center;margin:30px 16px 6px}
+#valv .n{text-align:center;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--soft);margin:0 0 22px}
+#valv .ag{columns:2;column-gap:5px;padding:0 5px 40px;max-width:1300px;margin:0 auto}
+@media(min-width:900px){#valv .ag{columns:3;column-gap:8px}}
+#valv .ag img{width:100%;display:block;margin:0 0 5px;break-inside:avoid;cursor:zoom-in}
+#lb{z-index:80}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1316,6 +1344,18 @@ function closeLb(){$('#lb').classList.remove('on');$('#lbi').src=''}
   lb.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40&&lbList.length>1){lbI=(lbI+(dx<0?1:-1)+lbList.length)%lbList.length;lbShow()}});
   document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')closeLb();else if(e.key==='ArrowRight'){lbI=(lbI+1)%lbList.length;lbShow()}else if(e.key==='ArrowLeft'){lbI=(lbI-1+lbList.length)%lbList.length;lbShow()}});
 })();
+const VALB=[['ceremony','Wedding ceremonies'],['reception','Receptions'],['haldi','Haldi & mehendi'],['outdoor','Outdoor celebrations'],['party','Birthdays, showers & parties']];
+function valbGroups(ph){const g=VALB.map(([k,t])=>({k,t,l:ph.filter(f=>String(f.name||'').toLowerCase().startsWith(k))})).filter(a=>a.l.length);
+  const used=new Set(g.flatMap(a=>a.l));const rest=ph.filter(f=>!used.has(f));if(rest.length)g.push({k:'more',t:'More photos',l:rest});return g}
+function valbsHtml(ph){return`<div class="valbs">${valbGroups(ph).map(a=>`<button class="valb" data-valb="${a.k}"><span class="ph"><img src="${esc(fileUrl(a.l[0].id))}" alt="" loading="lazy"></span><b>${esc(a.t)}</b><span class="n">${a.l.length} photo${a.l.length==1?'':'s'}</span></button>`).join('')}</div>`}
+function openValb(k){const {v}=venueProfile();const a=k==='house'?{t:'The house',l:v.housePhotos||[]}:valbGroups(v.photos||[]).find(x=>x.k===k);if(!a)return;
+  let el=$('#valv');if(!el){el=document.createElement('div');el.id='valv';el.setAttribute('role','dialog');document.body.appendChild(el);
+    el.addEventListener('click',e=>{if(e.target.closest('[data-vback]')){el.classList.remove('on');document.body.style.overflow='';return}
+      const im=e.target.closest('img[data-j]');if(im){lbList=[...el.querySelectorAll('img[data-j]')].map(i=>i.src);lbI=+im.dataset.j;lbShow();$('#lb').classList.add('on')}})}
+  el.innerHTML=`<div class="ah"><button data-vback="1">‹ Back</button><span>Sahvana Ranch</span></div><h2>${esc(a.t)}</h2><p class="n">${a.l.length} photos</p><div class="ag">${a.l.map((f,j)=>`<img src="${esc(fileUrl(f.id))}" alt="" loading="${j<4?'eager':'lazy'}" data-j="${j}">`).join('')}</div>`;
+  el.classList.add('on');el.scrollTop=0;document.body.style.overflow='hidden'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-valb]');if(b&&!b.closest('#valv'))openValb(b.dataset.valb)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#valv')?.classList.contains('on')&&!$('#lb').classList.contains('on')){$('#valv').classList.remove('on');document.body.style.overflow=''}});
 function venue(){
   const {P,v}=venueProfile();if(!P.id)return`<div class="empty">Add your property first (Properties tab).</div>`;
   const ph=v.photos||[];const L=v.links||{};
@@ -1325,12 +1365,12 @@ function venue(){
   const text=vshare.text??(mode==='page'?pageOnlyMsg(v):venueShareMsg(P,v));const ml=msgLinks(vshare.phone,text);
   const pub=(hasPage?`<div class="pills" style="margin:0 0 12px"><button class="pill ${mode==='page'?'on':''}" data-vmode="page">Photo page only</button><button class="pill ${mode==='full'?'on':''}" data-vmode="full">Full details + all links</button></div>`:'')+`<p class="note" style="margin:0 0 10px">Public page anyone can open: <a href="/venue" target="_blank" rel="noopener">${esc(location.origin)}/venue</a> <button class="btn small" id="vsCopyLink" style="min-height:30px">Copy link</button></p>`;
   return`<div class="bar" style="margin-top:6px"><h2 style="margin:0;font-size:24px">${esc(v.title||'Sahvana Ranch')}</h2><button class="btn small" id="venueEdit">Edit details &amp; photos</button></div>
-  ${ph.length?galHtml(ph)
+  ${ph.length?valbsHtml(ph)
    :`<div class="tempty">No photos yet. Tap <b>Edit details &amp; photos</b> to add your best shots of the house, the hall and past events.</div>`}
   ${v.tagline?`<p style="font-size:18px;margin:14px 0 0;font-weight:600">${esc(v.tagline)}</p>`:''}
   <div class="vfacts">${P.maxGuests?`<span>House sleeps ${esc(P.maxGuests)}</span>`:''}${P.hallMax?`<span>Event hall up to ${esc(P.hallMax)}</span>`:''}${P.address?`<span>${esc(String(P.address).split(',').slice(-2).join(',').trim())}</span>`:''}</div>
   ${v.about?`<div class="vsec"><p>${esc(v.about)}</p></div>`:''}
-  ${v.house||(v.housePhotos||[]).length?`<div class="vsec"><h3>The house</h3>${(v.housePhotos||[]).length?galHtml(v.housePhotos,'margin:4px 0 12px'):''}${v.house?`<p>${esc(v.house)}</p>`:''}</div>`:''}
+  ${v.house||(v.housePhotos||[]).length?`<div class="vsec"><h3>The house</h3>${(v.housePhotos||[]).length?`<div class="vmos" data-valb="house">${v.housePhotos.slice(0,5).map(f=>`<img src="${esc(fileUrl(f.id))}" alt="" loading="lazy">`).join('')}</div><button class="vall" data-valb="house">See all ${v.housePhotos.length} photos</button>`:''}${v.house?`<p>${esc(v.house)}</p>`:''}</div>`:''}
   ${v.hall||hinc.length?`<div class="vsec"><h3>The event hall</h3>${v.hall?`<p>${esc(v.hall)}</p>`:''}${hinc.length?`<h4 style="margin:10px 0 2px;font-size:15px">Included with the hall</h4><ul>${hinc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`:''}
   ${(v.videos||[]).length?`<div class="vsec"><h3>Videos</h3><div class="vids">${v.videos.map(x=>`<figure style="margin:0"><video src="${esc(fileUrl(x.id))}#t=1" controls playsinline muted loop preload="metadata"></video><figcaption style="font-size:13.5px;color:var(--soft);margin-top:4px">${esc(String(x.name||'').replace(/\.(mp4|mov)$/i,''))}</figcaption></figure>`).join('')}</div></div>`:''}
   ${inc.length?`<div class="vsec"><h3>Included with the house</h3><ul>${inc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
