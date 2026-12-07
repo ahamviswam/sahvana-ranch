@@ -297,7 +297,7 @@ footer{font-family:var(--serif);font-size:17px}
 <footer>Sahvana Ranch · 752 JC Maples Rd, Gunter, TX<br>Message us with your dates to check availability</footer>
 <div class="bar" id="bar"><div><b id="barT">Sahvana Ranch</b><span id="barS">House + event hall</span></div><a class="cta" id="barGo" href="#avail">Check availability</a></div>
 <div class="toast" id="toast" role="status"></div>
-<div id="vlb" role="dialog" aria-label="Video viewer"><div id="vlbar"><i></i></div><video id="vlv" playsinline muted preload="auto"></video><div id="vlw"></div><div id="vlc"></div><div id="vlt"></div><button id="vlx" aria-label="Close">✕</button><button id="vlpp" aria-hidden="true" tabindex="-1">▶</button><button id="vlm" aria-label="Music on or off">♪</button><audio id="vlmus" src="media/music.m4a" loop preload="none"></audio><button id="vlp" aria-label="Previous video">‹</button><button id="vln" aria-label="Next video">›</button></div>
+<div id="vlb" role="dialog" aria-label="Video viewer"><div id="vlbar"><i></i></div><video id="vlv" playsinline muted preload="auto"></video><div id="vlw"></div><div id="vlc"></div><div id="vlt"></div><button id="vlx" aria-label="Close">✕</button><button id="vlpp" aria-hidden="true" tabindex="-1">▶</button><button id="vlm" aria-label="Music on or off">♪</button><audio id="vlmus" loop preload="none"></audio><button id="vlp" aria-label="Previous video">‹</button><button id="vln" aria-label="Next video">›</button></div>
 <div id="lb" role="dialog" aria-label="Photo viewer"><img id="lbi" alt=""><button id="lbx" aria-label="Close">✕</button><button id="lbp" aria-label="Previous photo">‹</button><button id="lbn" aria-label="Next photo">›</button><div id="lbc"></div></div>
 <script>
 {
@@ -377,9 +377,11 @@ fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d
  $('#vPrev').addEventListener('click',()=>st.scrollBy({left:-w(),behavior:'smooth'}));$('#vNext').addEventListener('click',()=>st.scrollBy({left:w(),behavior:'smooth'}));
  st.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()}
 {const btns=[...document.querySelectorAll('.vbtn')],box=$('#vlb'),vid=$('#vlv');let V=[],k=0,pre=null;
- const vis=()=>btns.filter(b=>!b.closest('.vc').classList.contains('hide')).map(b=>({src:b.dataset.src,cap:b.dataset.cap,img:b.querySelector('img').getAttribute('src')}));const mus=$('#vlmus'),mb=$('#vlm');let musOn=true,fadeT=null;
+ const vis=()=>btns.filter(b=>!b.closest('.vc').classList.contains('hide')).map(b=>({src:b.dataset.src,cap:b.dataset.cap,img:b.querySelector('img').getAttribute('src'),cat:b.closest('.vc').dataset.vc}));const mus=$('#vlmus'),mb=$('#vlm');let musOn=true,fadeT=null;
  const fade=(to,ms,done)=>{clearInterval(fadeT);const from=mus.volume,t0=Date.now();fadeT=setInterval(()=>{const x=Math.min(1,(Date.now()-t0)/ms);mus.volume=Math.max(0,Math.min(1,from+(to-from)*x));if(x>=1){clearInterval(fadeT);done&&done()}},40)};
- const musPlay=()=>{if(!musOn)return;mus.volume=0;const p=mus.play();if(p)p.catch(()=>{});fade(.55,1500)};
+ let track='';const want=()=>`media/music-${(V[k]&&V[k].cat)||'tour'}.m4a`;
+ const musPlay=()=>{if(!musOn)return;const w=want();if(w!==track){track=w;mus.src=w}mus.volume=0;const p=mus.play();if(p)p.catch(()=>{});fade(.55,1500)};
+ const musSync=()=>{if(!musOn||!box.classList.contains('on')||want()===track)return;fade(0,700,()=>{track=want();mus.src=track;const p=mus.play();if(p)p.catch(()=>{});fade(.55,1200)})};
  const musStop=()=>fade(0,500,()=>mus.pause());
  mb.addEventListener('click',()=>{musOn=!musOn;mb.classList.toggle('off',!musOn);musOn?musPlay():musStop()});
  const load=()=>{box.classList.add('wait');vid.src=V[k].src;$('#vlc').textContent=`${V[k].cap}  ·  ${k+1} / ${V.length}`;box.classList.remove('paused');$('#vlbar i').style.width='0';const p=vid.play();if(p)p.catch(()=>{});
@@ -387,14 +389,14 @@ fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d
    if(pre)pre.remove();pre=document.createElement('link');pre.rel='preload';pre.as='video';pre.href=V[(k+1)%V.length].src;document.head.appendChild(pre)};
  const open=i=>{V=vis();k=i;$('#vlt').innerHTML=V.map((v,j)=>`<img src="${v.img}" alt="Video ${j+1}" data-j="${j}">`).join('');box.classList.add('on');document.body.style.overflow='hidden';load();musPlay()};
  const close=()=>{musStop();vid.pause();vid.removeAttribute('src');vid.load();box.classList.remove('on','wait');document.body.style.overflow=''};
- const step=d=>{k=(k+d+V.length)%V.length;load()};
+ const step=d=>{k=(k+d+V.length)%V.length;load();musSync()};
  ['playing','canplay'].forEach(ev=>vid.addEventListener(ev,()=>box.classList.remove('wait')));
  vid.addEventListener('waiting',()=>box.classList.add('wait'));
  vid.addEventListener('ended',()=>step(1));
  vid.addEventListener('stalled',()=>{const t=vid.currentTime;setTimeout(()=>{if(box.classList.contains('on')&&vid.currentTime===t&&!vid.paused){vid.load();vid.currentTime=t;vid.play().catch(()=>{})}},2500)});
  btns.forEach(b=>b.addEventListener('click',()=>{const i=vis().findIndex(v=>v.src===b.dataset.src);open(Math.max(0,i))}));
  $('#vPlayAll').addEventListener('click',()=>open(0));
- $('#vlt').addEventListener('click',e=>{const j=e.target.dataset.j;if(j!=null){k=+j;load()}});
+ $('#vlt').addEventListener('click',e=>{const j=e.target.dataset.j;if(j!=null){k=+j;load();musSync()}});
  vid.addEventListener('click',()=>{if(vid.paused){vid.play().catch(()=>{});box.classList.remove('paused')}else{vid.pause();box.classList.add('paused')}});
  vid.addEventListener('timeupdate',()=>{if(vid.duration)$('#vlbar i').style.width=(vid.currentTime/vid.duration*100)+'%'});
  const names={all:'',tour:'house & grounds ',ceremony:'ceremony ',reception:'reception ',haldi:'haldi & mehendi '};
