@@ -265,7 +265,7 @@ textarea.notebody{width:100%;min-height:46vh;font:inherit;font-size:16px;line-he
 .hello p{margin:0 0 14px;color:var(--soft)}
 .hero{position:relative;border-radius:20px;overflow:hidden;height:clamp(150px,26vw,260px);margin:6px 0 16px;box-shadow:var(--shadow);background:#222}
 .hero img{width:100%;height:100%;object-fit:cover;display:block}
-.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55))}
+.hero::after{content:none}
 .hero b{position:absolute;left:18px;bottom:14px;color:#fff;font-size:clamp(22px,3vw,30px);font-weight:800;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.3)}
 .pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;margin:0 -2px}
 .pills::-webkit-scrollbar{display:none}
@@ -1165,7 +1165,7 @@ function today(){
   const cnt=k=>G.find(x=>x.k===k).list.length;
   const bits=[cnt('out')?`${cnt('out')} checking out`:'',cnt('stay')?`${cnt('stay')} staying now`:'',(()=>{const n=G.find(x=>x.k==='up').list.filter(b=>b.checkIn<=addDays(TODAY,7)).length;return n?`${n} arriving this week`:''})(),cnt('tours')?`${cnt('tours')} tour${cnt('tours')==1?'':'s'} coming up`:''].filter(Boolean);
   const {v}=venueProfile();const cover=(v.photos||[])[0];
-  return`${propChips()}${cover?`<div class="hero"><img src="${esc(fileUrl(cover.id))}" alt=""><b>${esc(v.title||'Sahvana Ranch')}</b></div>`:''}
+  return`${propChips()}${cover?`<div class="hero"><img src="${esc(fileUrl(cover.id))}" alt=""></div>`:''}
   <div class="hello"><h2>${hi}!</h2><p>${bits.length?esc(bits.join(' · ')):'Nothing happening this week — a good time to plan.'}</p></div>
   <div class="ttiles">${G.filter(x=>x.k!=='hold'||x.list.length).map(x=>{const f=x.list[0];const col={out:'var(--book)',stay:'var(--paid)',up:'var(--hall)',tours:'var(--tour)',hold:'var(--hold)'}[x.k];
     const hint=!f?'Nothing right now':x.k==='tours'?`${f.name||'Visitor'} · ${fmtD(f.date)} ${fmtT(f.time)}`:x.k==='out'?`${f.guest||'Guest'} · ${dayWord(f.checkOut)}`:x.k==='stay'?`${f.guest||'Guest'} · out ${dayWord(f.checkOut)}`:`${f.guest||'Guest'} · ${fmtD(f.checkIn)}`;
