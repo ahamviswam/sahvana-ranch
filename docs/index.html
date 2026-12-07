@@ -271,7 +271,7 @@ footer{font-family:var(--serif);font-size:17px}
 <div id="lb" role="dialog" aria-label="Photo viewer"><img id="lbi" alt=""><button id="lbx" aria-label="Close">✕</button><button id="lbp" aria-label="Previous photo">‹</button><button id="lbn" aria-label="Next photo">›</button><div id="lbc"></div></div>
 <script>
 {
-const EV=g=>Array.from({length:{"ceremony": 10, "reception": 7, "haldi": 5, "outdoor": 9}[g]},(_,i)=>`photos/${g}-${String(i+1).padStart(2,'0')}.jpg`);
+const EV=g=>Array.from({length:{"ceremony": 10, "reception": 7, "haldi": 5, "outdoor": 10}[g]},(_,i)=>`photos/${g}-${String(i+1).padStart(2,'0')}.jpg`);
 const HOUSE=['01-front','02-backyard-pool','03-patio','04-living-room','05-kitchen','06-dining','07-master-bedroom','08-master-bath','09-upstairs-living','10-bedroom-3','11-powder-room'].map(n=>`photos/house-${n}.jpg`);
 const $=s=>document.querySelector(s);
 function gal(el,list,label){
