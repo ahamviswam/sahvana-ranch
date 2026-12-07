@@ -1195,7 +1195,8 @@ function venueShareMsg(P,v){
     facts.length?facts.join('\n'):'',inc.length?`The house includes:\n${inc.join('\n')}`:'',hinc.length?`The event hall includes:\n${hinc.join('\n')}`:'',
     links.length?`See photos, videos and more:\n${links.join('\n')}`:'',P.address?`Location: ${P.address}`:'',
     'Let me know your dates and I can check availability!\n— Sahvana Ranch'].filter(Boolean).join('\n\n')}
-let vshare={phone:'',text:null};
+let vshare={phone:'',text:null,mode:'page'};
+function pageOnlyMsg(v){const u=safeUrl((v.links||{}).page);return u?`Hi! Here are photos, videos and details of ${v.title||'Sahvana Ranch'} in Gunter, TX:\n${u}\n\nYou can check available dates there too. Happy to answer any questions!`:''}
 function galHtml(list,style){const n=list.length;return`<div class="galw"${style?` style="${style}"`:''}><div class="gal ${n===1?'one':''}">${list.map(f=>`<img src="${esc(fileUrl(f.id))}" alt="" loading="lazy">`).join('')}</div>${n>1?`<button class="gnav gprev" aria-label="Previous photo">‹</button><button class="gnav gnext" aria-label="Next photo">›</button><span class="gcount">1 / ${n}</span>`:''}</div>`}
 function galStep(g,dir){const imgs=[...g.querySelectorAll('img')];if(!imgs.length)return;const x=g.scrollLeft,gl=g.getBoundingClientRect().left;
   let i=imgs.findIndex(im=>im.getBoundingClientRect().left-gl>=-4);if(i<0)i=imgs.length-1;
@@ -1219,8 +1220,9 @@ function venue(){
   const ph=v.photos||[];const L=v.links||{};
   const inc=String(v.included||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const hinc=String(v.hallIncluded||'').split('\n').map(x=>x.trim()).filter(Boolean);
-  const text=vshare.text??venueShareMsg(P,v);const ml=msgLinks(vshare.phone,text);
-  const pub=`<p class="note" style="margin:0 0 10px">Public page anyone can open: <a href="/venue" target="_blank" rel="noopener">${esc(location.origin)}/venue</a> <button class="btn small" id="vsCopyLink" style="min-height:30px">Copy link</button></p>`;
+  const hasPage=!!safeUrl((v.links||{}).page);const mode=hasPage?vshare.mode:'full';
+  const text=vshare.text??(mode==='page'?pageOnlyMsg(v):venueShareMsg(P,v));const ml=msgLinks(vshare.phone,text);
+  const pub=(hasPage?`<div class="pills" style="margin:0 0 12px"><button class="pill ${mode==='page'?'on':''}" data-vmode="page">Photo page only</button><button class="pill ${mode==='full'?'on':''}" data-vmode="full">Full details + all links</button></div>`:'')+`<p class="note" style="margin:0 0 10px">Public page anyone can open: <a href="/venue" target="_blank" rel="noopener">${esc(location.origin)}/venue</a> <button class="btn small" id="vsCopyLink" style="min-height:30px">Copy link</button></p>`;
   return`<div class="bar" style="margin-top:6px"><h2 style="margin:0;font-size:24px">${esc(v.title||'Sahvana Ranch')}</h2><button class="btn small" id="venueEdit">Edit details &amp; photos</button></div>
   ${ph.length?galHtml(ph)
    :`<div class="tempty">No photos yet. Tap <b>Edit details &amp; photos</b> to add your best shots of the house, the hall and past events.</div>`}
@@ -1312,6 +1314,7 @@ try{window.matchMedia('(max-width:600px)').addEventListener('change',()=>render(
 $('#view').addEventListener('click',e=>{
   if(e.target.closest('.tacts a'))return;
   const nd=e.target.closest('a[data-vneed]');if(nd){e.preventDefault();toast('Type their phone number first');$('#vs_phone')?.focus();return}
+  const vm=e.target.closest('[data-vmode]');if(vm){vshare.mode=vm.dataset.vmode;vshare.text=null;render();return}
   const gn=e.target.closest('.gnav');if(gn){galStep(gn.parentElement.querySelector('.gal'),gn.classList.contains('gnext')?1:-1);return}
   const gi=e.target.closest('.gal img');if(gi){openLb(gi);return}
   const t=e.target.closest('button,tr,li,.vr[data-id],.tcard');if(!t)return;
