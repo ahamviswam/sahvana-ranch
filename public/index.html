@@ -1146,9 +1146,10 @@ const LINKS=[['page','Photo page','#9e2f50'],['instagram','Instagram','#c13584']
 function venueShareMsg(P,v){
   const facts=[P.maxGuests?`• House sleeps up to ${P.maxGuests} guests`:'',P.hallMax?`• Event hall for up to ${P.hallMax} guests`:''].filter(Boolean);
   const inc=String(v.included||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>'• '+x);
+  const hinc=String(v.hallIncluded||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>'• '+x);
   const links=LINKS.filter(([k])=>safeUrl((v.links||{})[k])).map(([k,l])=>`${k==='page'?'Photos & details':k==='airbnb'?'Detailed house photos (Airbnb)':k==='youtube'?'Video tour (YouTube)':l}: ${(v.links||{})[k]}`);
   return[`Hi! Thank you for your interest in ${v.title||'Sahvana Ranch'}.`,v.tagline||'',
-    facts.length?facts.join('\n'):'',inc.length?`What's included:\n${inc.join('\n')}`:'',
+    facts.length?facts.join('\n'):'',inc.length?`The house includes:\n${inc.join('\n')}`:'',hinc.length?`The event hall includes:\n${hinc.join('\n')}`:'',
     links.length?`See photos, videos and more:\n${links.join('\n')}`:'',P.address?`Location: ${P.address}`:'',
     'Let me know your dates and I can check availability!\n— Sahvana Ranch'].filter(Boolean).join('\n\n')}
 let vshare={phone:'',text:null};
@@ -1174,6 +1175,7 @@ function venue(){
   const {P,v}=venueProfile();if(!P.id)return`<div class="empty">Add your property first (Properties tab).</div>`;
   const ph=v.photos||[];const L=v.links||{};
   const inc=String(v.included||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const hinc=String(v.hallIncluded||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const text=vshare.text??venueShareMsg(P,v);const ml=msgLinks(vshare.phone,text);
   const pub=`<p class="note" style="margin:0 0 10px">Public page anyone can open: <a href="/venue" target="_blank" rel="noopener">${esc(location.origin)}/venue</a> <button class="btn small" id="vsCopyLink" style="min-height:30px">Copy link</button></p>`;
   return`<div class="bar" style="margin-top:6px"><h2 style="margin:0;font-size:24px">${esc(v.title||'Sahvana Ranch')}</h2><button class="btn small" id="venueEdit">Edit details &amp; photos</button></div>
@@ -1183,9 +1185,9 @@ function venue(){
   <div class="vfacts">${P.maxGuests?`<span>House sleeps ${esc(P.maxGuests)}</span>`:''}${P.hallMax?`<span>Event hall up to ${esc(P.hallMax)}</span>`:''}${P.address?`<span>${esc(String(P.address).split(',').slice(-2).join(',').trim())}</span>`:''}</div>
   ${v.about?`<div class="vsec"><p>${esc(v.about)}</p></div>`:''}
   ${v.house||(v.housePhotos||[]).length?`<div class="vsec"><h3>The house</h3>${(v.housePhotos||[]).length?galHtml(v.housePhotos,'margin:4px 0 12px'):''}${v.house?`<p>${esc(v.house)}</p>`:''}</div>`:''}
-  ${v.hall?`<div class="vsec"><h3>The event hall</h3><p>${esc(v.hall)}</p></div>`:''}
+  ${v.hall||hinc.length?`<div class="vsec"><h3>The event hall</h3>${v.hall?`<p>${esc(v.hall)}</p>`:''}${hinc.length?`<h4 style="margin:10px 0 2px;font-size:15px">Included with the hall</h4><ul>${hinc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`:''}
   ${(v.videos||[]).length?`<div class="vsec"><h3>Videos</h3><div class="vids">${v.videos.map(x=>`<video src="${esc(fileUrl(x.id))}#t=0.1" controls playsinline preload="metadata"></video>`).join('')}</div></div>`:''}
-  ${inc.length?`<div class="vsec"><h3>What's included</h3><ul>${inc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+  ${inc.length?`<div class="vsec"><h3>Included with the house</h3><ul>${inc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
   ${LINKS.some(([k])=>safeUrl(L[k]))?`<div class="vsec"><h3>Find us online</h3><div class="vlinks">${LINKS.filter(([k])=>safeUrl(L[k])).map(([k,l,c])=>`<a href="${esc(safeUrl(L[k]))}" target="_blank" rel="noopener" style="background:${c}">${l}</a>`).join('')}</div></div>`:''}
   ${!v.about&&!v.house&&!v.hall&&!inc.length?`<p class="note" style="margin-top:14px">Tap <b>Edit details &amp; photos</b> to add a short description, the house and hall details, what's included, and your Instagram, YouTube, website and Airbnb links.</p>`:''}
   <div class="vshare"><h3>Share with someone interested</h3>
@@ -1232,7 +1234,8 @@ function drawVenueEdit(){const v=vdraft;const P=prop(v.pid)||{};
   <div class="sec s-guest"><h4>The house &amp; the hall</h4>
    <label class="field">The house<textarea id="v_house" rows="4" placeholder="Bedrooms, bathrooms, kitchen, pool, how many it sleeps…">${esc(v.house||'')}</textarea></label>
    <label class="field" style="margin-top:10px">The event hall<textarea id="v_hall" rows="4" placeholder="Size, capacity, AC, tables and chairs, stage, parking…">${esc(v.hall||'')}</textarea></label>
-   <label class="field" style="margin-top:10px">What's included (one per line)<textarea id="v_included" rows="6" placeholder="Tables and chairs for 150&#10;Bridal getting-ready room&#10;Full kitchen&#10;Parking for 40 cars">${esc(v.included||'')}</textarea></label></div>
+   <label class="field" style="margin-top:10px">Included with the house (one per line)<textarea id="v_included" rows="6" placeholder="Tables and chairs for 150&#10;Bridal getting-ready room&#10;Full kitchen&#10;Parking for 40 cars">${esc(v.included||'')}</textarea></label>
+   <label class="field" style="margin-top:10px">Included with the event hall (one per line)<textarea id="v_hallIncluded" rows="4" placeholder="100 garden chairs&#10;10 round tables">${esc(v.hallIncluded||'')}</textarea></label></div>
   <div class="sec s-msg"><h4>Links</h4><div class="grid2">
    ${LINKS.map(([k,l])=>`<label class="field">${l}<input type="url" id="vl_${k}" value="${esc(v.links[k]||'')}" placeholder="https://…" inputmode="url" autocapitalize="none" autocorrect="off"></label>`).join('')}</div>
    <p class="note" style="margin:6px 0 0">Paste the full link starting with https://</p></div>
