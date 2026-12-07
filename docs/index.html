@@ -155,20 +155,26 @@ section{padding:40px 0;border-bottom:1px solid var(--line)}
 .bar b{font-family:var(--serif);font-size:19px;font-weight:600}
 footer{font-family:var(--serif);font-size:17px}
 .cta:focus-visible,.gnav:focus-visible,.lrow:focus-visible,#lb button:focus-visible,#barGo:focus-visible{outline-color:var(--gold)}
+
+.ttl h1{font-family:var(--serif);font-weight:600;font-size:clamp(42px,9vw,64px);line-height:1;letter-spacing:.01em;margin:0}
+.ttl .rule{background:var(--gold);margin:14px auto 12px}
+.ttl .loc1{color:var(--mut);margin:0}
+.cover{height:min(62vh,620px);min-height:340px}
+.cover::after{background:linear-gradient(180deg,rgba(15,12,9,.18),rgba(15,12,9,0) 30%)}
+.vwrap{position:relative}
+.vwrap .gnav{top:44%}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar{transition:none}}
 </style>
 </head>
 <body>
 <header class="cover">
   <img src="photos/ceremony-01.jpg" alt="Wedding ceremony set up in the Sahvana Ranch event hall" fetchpriority="high">
-  <div class="cin">
-    <h1>Sahvana Ranch</h1>
-    <span class="rule" aria-hidden="true"></span>
-    <p class="loc1">Ranch house &amp; event hall · Gunter, Texas</p>
-  </div>
 </header>
 <div class="w ttl">
-  <p class="stats"><span>15 guests</span><span>4 bedrooms</span><span>3.5 baths</span></p>
+  <h1>Sahvana Ranch</h1>
+  <span class="rule" aria-hidden="true"></span>
+  <p class="loc1">Ranch house &amp; event hall · Gunter, Texas</p>
+  <p class="stats" style="margin-top:12px"><span>15 guests</span><span>4 bedrooms</span><span>3.5 baths</span></p>
   <p class="stats" style="margin-top:2px"><span>Event hall for 120–130 guests</span></p>
 </div>
 <main class="w">
@@ -193,8 +199,8 @@ footer{font-family:var(--serif);font-size:17px}
 
   <section id="videos">
     <h2>Videos</h2>
-    <p class="sub">Tap to play. Swipe for more.</p>
-    <div class="vids"><figure class="vc"><video src="videos/tour-v1.mp4" poster="videos/tour-v1.jpg" preload="none" playsinline muted loop controls aria-label="Venue tour: event hall, patio and tent"></video><figcaption>Venue tour: hall, patio &amp; tent</figcaption></figure><figure class="vc"><video src="videos/ceremony-v1.mp4" poster="videos/ceremony-v1.jpg" preload="none" playsinline muted loop controls aria-label="Green & gold mandap"></video><figcaption>Green & gold mandap</figcaption></figure><figure class="vc"><video src="videos/ceremony-v2.mp4" poster="videos/ceremony-v2.jpg" preload="none" playsinline muted loop controls aria-label="Plum mandap walkthrough"></video><figcaption>Plum mandap walkthrough</figcaption></figure><figure class="vc"><video src="videos/reception-v1.mp4" poster="videos/reception-v1.jpg" preload="none" playsinline muted loop controls aria-label="Red rose stage"></video><figcaption>Red rose stage</figcaption></figure><figure class="vc"><video src="videos/reception-v4.mp4" poster="videos/reception-v4.jpg" preload="none" playsinline muted loop controls aria-label="Navy reception stage"></video><figcaption>Navy reception stage</figcaption></figure><figure class="vc"><video src="videos/reception-v2.mp4" poster="videos/reception-v2.jpg" preload="none" playsinline muted loop controls aria-label="White arches stage"></video><figcaption>White arches stage</figcaption></figure><figure class="vc"><video src="videos/reception-v3.mp4" poster="videos/reception-v3.jpg" preload="none" playsinline muted loop controls aria-label="Pink floral stage"></video><figcaption>Pink floral stage</figcaption></figure><figure class="vc"><video src="videos/haldi-v1.mp4" poster="videos/haldi-v1.jpg" preload="none" playsinline muted loop controls aria-label="Haldi stage in the hall"></video><figcaption>Haldi stage in the hall</figcaption></figure><figure class="vc"><video src="videos/outdoor-v3.mp4" poster="videos/outdoor-v3.jpg" preload="none" playsinline muted loop controls aria-label="Poolside haldi at sunset"></video><figcaption>Poolside haldi at sunset</figcaption></figure><figure class="vc"><video src="videos/outdoor-v1.mp4" poster="videos/outdoor-v1.jpg" preload="none" playsinline muted loop controls aria-label="Outdoor haldi"></video><figcaption>Outdoor haldi</figcaption></figure><figure class="vc"><video src="videos/outdoor-v2.mp4" poster="videos/outdoor-v2.jpg" preload="none" playsinline muted loop controls aria-label="Decorated entrance"></video><figcaption>Decorated entrance</figcaption></figure><figure class="vc"><video src="videos/outdoor-v4.mp4" poster="videos/outdoor-v4.jpg" preload="none" playsinline muted loop controls aria-label="Pool and patio tour"></video><figcaption>Pool and patio tour</figcaption></figure></div>
+    <p class="sub">Tap a video to play. Use the arrows or swipe for more.</p>
+    <div class="vwrap"><button class="gnav gprev" id="vPrev" aria-label="Previous video">‹</button><div class="vids" id="vStrip"><figure class="vc"><video src="videos/tour-v1.mp4" poster="videos/tour-v1.jpg" preload="none" playsinline muted loop controls aria-label="Venue tour: event hall, patio and tent"></video><figcaption>Venue tour: hall, patio &amp; tent</figcaption></figure><figure class="vc"><video src="videos/ceremony-v1.mp4" poster="videos/ceremony-v1.jpg" preload="none" playsinline muted loop controls aria-label="Green & gold mandap"></video><figcaption>Green & gold mandap</figcaption></figure><figure class="vc"><video src="videos/ceremony-v2.mp4" poster="videos/ceremony-v2.jpg" preload="none" playsinline muted loop controls aria-label="Plum mandap walkthrough"></video><figcaption>Plum mandap walkthrough</figcaption></figure><figure class="vc"><video src="videos/reception-v1.mp4" poster="videos/reception-v1.jpg" preload="none" playsinline muted loop controls aria-label="Red rose stage"></video><figcaption>Red rose stage</figcaption></figure><figure class="vc"><video src="videos/reception-v4.mp4" poster="videos/reception-v4.jpg" preload="none" playsinline muted loop controls aria-label="Navy reception stage"></video><figcaption>Navy reception stage</figcaption></figure><figure class="vc"><video src="videos/reception-v2.mp4" poster="videos/reception-v2.jpg" preload="none" playsinline muted loop controls aria-label="White arches stage"></video><figcaption>White arches stage</figcaption></figure><figure class="vc"><video src="videos/reception-v3.mp4" poster="videos/reception-v3.jpg" preload="none" playsinline muted loop controls aria-label="Pink floral stage"></video><figcaption>Pink floral stage</figcaption></figure><figure class="vc"><video src="videos/haldi-v1.mp4" poster="videos/haldi-v1.jpg" preload="none" playsinline muted loop controls aria-label="Haldi stage in the hall"></video><figcaption>Haldi stage in the hall</figcaption></figure><figure class="vc"><video src="videos/outdoor-v3.mp4" poster="videos/outdoor-v3.jpg" preload="none" playsinline muted loop controls aria-label="Poolside haldi at sunset"></video><figcaption>Poolside haldi at sunset</figcaption></figure><figure class="vc"><video src="videos/outdoor-v1.mp4" poster="videos/outdoor-v1.jpg" preload="none" playsinline muted loop controls aria-label="Outdoor haldi"></video><figcaption>Outdoor haldi</figcaption></figure><figure class="vc"><video src="videos/outdoor-v2.mp4" poster="videos/outdoor-v2.jpg" preload="none" playsinline muted loop controls aria-label="Decorated entrance"></video><figcaption>Decorated entrance</figcaption></figure><figure class="vc"><video src="videos/outdoor-v4.mp4" poster="videos/outdoor-v4.jpg" preload="none" playsinline muted loop controls aria-label="Pool and patio tour"></video><figcaption>Pool and patio tour</figcaption></figure></div><button class="gnav gnext" id="vNext" aria-label="Next video">›</button></div>
   </section>
 
   <section id="house">
@@ -319,6 +325,10 @@ $('#avGo').addEventListener('click',()=>{if(WA){avLink();return}
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 load(AV_FALLBACK);
 fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d)load(d)}).catch(()=>{});
+{const st=$('#vStrip'),w=()=>(st.querySelector('.vc')?.offsetWidth||240)+12;
+ const upd=()=>{$('#vPrev').style.visibility=st.scrollLeft>4?'visible':'hidden';$('#vNext').style.visibility=st.scrollLeft+st.clientWidth<st.scrollWidth-4?'visible':'hidden'};
+ $('#vPrev').addEventListener('click',()=>st.scrollBy({left:-w(),behavior:'smooth'}));$('#vNext').addEventListener('click',()=>st.scrollBy({left:w(),behavior:'smooth'}));
+ st.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()}
 document.querySelectorAll('.vc video').forEach(v=>v.addEventListener('play',()=>document.querySelectorAll('.vc video').forEach(o=>{if(o!==v)o.pause()})));
 gal($('#g-ceremony'),EV('ceremony'),'Wedding ceremonies');gal($('#g-reception'),EV('reception'),'Receptions');gal($('#g-haldi'),EV('haldi'),'Haldi and mehendi');gal($('#g-outdoor'),EV('outdoor'),'Outdoor celebrations');
 $('#barGo').addEventListener('click',e=>{e.preventDefault();if($('#barGo').dataset.msg){$('#avGo').click();window.open($('#avGo').href,'_blank','noopener')}else $('#avail').scrollIntoView({behavior:'smooth',block:'start'})});
