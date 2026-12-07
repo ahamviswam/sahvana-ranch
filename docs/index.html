@@ -162,7 +162,23 @@ footer{font-family:var(--serif);font-size:17px}
 .cover{height:min(62vh,620px);min-height:340px}
 .cover::after{background:linear-gradient(180deg,rgba(15,12,9,.18),rgba(15,12,9,0) 30%)}
 .vwrap{position:relative}
-.vwrap .gnav{top:44%}
+.vwrap .gnav{top:28%}
+
+.vbtn{position:relative;display:block;width:100%;padding:0;border:0;background:#1f1b16;border-radius:8px;overflow:hidden;cursor:pointer;aspect-ratio:9/16}
+.vbtn img{width:100%;height:100%;object-fit:cover;display:block}
+.vbtn .play{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.vbtn .play::after{content:"";position:absolute;left:23px;top:18px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #1f1b16}
+#vlb{position:fixed;inset:0;z-index:55;background:#0b0a09;display:none;flex-direction:column;align-items:center;justify-content:center}
+#vlb.on{display:flex}
+#vlb video{max-width:100vw;max-height:84vh;width:auto;height:84vh;background:#000;object-fit:contain}
+#vlb button{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px;z-index:2}
+#vlx{top:max(14px,env(safe-area-inset-top));right:14px;font-size:20px!important;padding:0!important}
+#vlp{left:8px;top:50%;transform:translateY(-50%)}#vln{right:8px;top:50%;transform:translateY(-50%)}
+#vlc{color:#fff;font-size:14.5px;font-weight:600;margin-top:12px;text-align:center;padding:0 20px}
+#vlw{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:none;pointer-events:none}
+#vlb.wait #vlw{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gal img{background:var(--soft) linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent) 0 0/200% 100%}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar{transition:none}}
 </style>
 </head>
@@ -199,8 +215,8 @@ footer{font-family:var(--serif);font-size:17px}
 
   <section id="videos">
     <h2>Videos</h2>
-    <p class="sub">Tap a video to play. Use the arrows or swipe for more.</p>
-    <div class="vwrap"><button class="gnav gprev" id="vPrev" aria-label="Previous video">‹</button><div class="vids" id="vStrip"><figure class="vc"><video src="videos/tour-v1.mp4" poster="videos/tour-v1.jpg" preload="none" playsinline muted loop controls aria-label="Venue tour: event hall, patio and tent"></video><figcaption>Venue tour: hall, patio &amp; tent</figcaption></figure><figure class="vc"><video src="videos/ceremony-v1.mp4" poster="videos/ceremony-v1.jpg" preload="none" playsinline muted loop controls aria-label="Green & gold mandap"></video><figcaption>Green & gold mandap</figcaption></figure><figure class="vc"><video src="videos/ceremony-v2.mp4" poster="videos/ceremony-v2.jpg" preload="none" playsinline muted loop controls aria-label="Plum mandap walkthrough"></video><figcaption>Plum mandap walkthrough</figcaption></figure><figure class="vc"><video src="videos/reception-v1.mp4" poster="videos/reception-v1.jpg" preload="none" playsinline muted loop controls aria-label="Red rose stage"></video><figcaption>Red rose stage</figcaption></figure><figure class="vc"><video src="videos/reception-v4.mp4" poster="videos/reception-v4.jpg" preload="none" playsinline muted loop controls aria-label="Navy reception stage"></video><figcaption>Navy reception stage</figcaption></figure><figure class="vc"><video src="videos/reception-v2.mp4" poster="videos/reception-v2.jpg" preload="none" playsinline muted loop controls aria-label="White arches stage"></video><figcaption>White arches stage</figcaption></figure><figure class="vc"><video src="videos/reception-v3.mp4" poster="videos/reception-v3.jpg" preload="none" playsinline muted loop controls aria-label="Pink floral stage"></video><figcaption>Pink floral stage</figcaption></figure><figure class="vc"><video src="videos/haldi-v1.mp4" poster="videos/haldi-v1.jpg" preload="none" playsinline muted loop controls aria-label="Haldi stage in the hall"></video><figcaption>Haldi stage in the hall</figcaption></figure><figure class="vc"><video src="videos/outdoor-v3.mp4" poster="videos/outdoor-v3.jpg" preload="none" playsinline muted loop controls aria-label="Poolside haldi at sunset"></video><figcaption>Poolside haldi at sunset</figcaption></figure><figure class="vc"><video src="videos/outdoor-v1.mp4" poster="videos/outdoor-v1.jpg" preload="none" playsinline muted loop controls aria-label="Outdoor haldi"></video><figcaption>Outdoor haldi</figcaption></figure><figure class="vc"><video src="videos/outdoor-v2.mp4" poster="videos/outdoor-v2.jpg" preload="none" playsinline muted loop controls aria-label="Decorated entrance"></video><figcaption>Decorated entrance</figcaption></figure><figure class="vc"><video src="videos/outdoor-v4.mp4" poster="videos/outdoor-v4.jpg" preload="none" playsinline muted loop controls aria-label="Pool and patio tour"></video><figcaption>Pool and patio tour</figcaption></figure></div><button class="gnav gnext" id="vNext" aria-label="Next video">›</button></div>
+    <p class="sub">Tap a video to watch it full screen. Use the arrows or swipe to see the next one.</p>
+    <div class="vwrap"><button class="gnav gprev" id="vPrev" aria-label="Previous video">‹</button><div class="vids" id="vStrip"><figure class="vc"><button class="vbtn" data-src="videos/tour-v1.mp4" data-cap="Venue tour: hall, patio &amp; tent" aria-label="Play video: Venue tour: event hall, patio and tent"><img src="videos/tour-v1.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>Venue tour: hall, patio &amp; tent</figcaption></figure><figure class="vc"><button class="vbtn" data-src="videos/ceremony-v1.mp4" data-cap="Green & gold mandap" aria-label="Play video: Green & gold mandap"><img src="videos/ceremony-v1.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>Green & gold mandap</figcaption></figure><figure class="vc"><button class="vbtn" data-src="videos/ceremony-v2.mp4" data-cap="Plum mandap walkthrough" aria-label="Play video: Plum mandap walkthrough"><img src="videos/ceremony-v2.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>Plum mandap walkthrough</figcaption></figure><figure class="vc"><button class="vbtn" data-src="videos/reception-v1.mp4" data-cap="Red rose stage" aria-label="Play video: Red rose stage"><img src="videos/reception-v1.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>Red rose stage</figcaption></figure><figure class="vc"><button class="vbtn" data-src="videos/reception-v4.mp4" data-cap="Navy reception stage" aria-label="Play video: Navy reception stage"><img src="videos/reception-v4.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>Navy reception stage</figcaption></figure><figure class="vc"><button class="vbtn" data-src="videos/reception-v2.mp4" data-cap="White arches stage" aria-label="Play video: White arches stage"><img src="videos/reception-v2.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>White arches stage</figcaption></figure><figure class="vc"><button class="vbtn" data-src="videos/reception-v3.mp4" data-cap="Pink floral stage" aria-label="Play video: Pink floral stage"><img src="videos/reception-v3.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>Pink floral stage</figcaption></figure><figure class="vc"><button class="vbtn" data-src="videos/haldi-v1.mp4" data-cap="Haldi stage in the hall" aria-label="Play video: Haldi stage in the hall"><img src="videos/haldi-v1.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>Haldi stage in the hall</figcaption></figure><figure class="vc"><button class="vbtn" data-src="videos/outdoor-v3.mp4" data-cap="Poolside haldi at sunset" aria-label="Play video: Poolside haldi at sunset"><img src="videos/outdoor-v3.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>Poolside haldi at sunset</figcaption></figure><figure class="vc"><button class="vbtn" data-src="videos/outdoor-v1.mp4" data-cap="Outdoor haldi" aria-label="Play video: Outdoor haldi"><img src="videos/outdoor-v1.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>Outdoor haldi</figcaption></figure><figure class="vc"><button class="vbtn" data-src="videos/outdoor-v2.mp4" data-cap="Decorated entrance" aria-label="Play video: Decorated entrance"><img src="videos/outdoor-v2.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>Decorated entrance</figcaption></figure><figure class="vc"><button class="vbtn" data-src="videos/outdoor-v4.mp4" data-cap="Pool and patio tour" aria-label="Play video: Pool and patio tour"><img src="videos/outdoor-v4.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button><figcaption>Pool and patio tour</figcaption></figure></div><button class="gnav gnext" id="vNext" aria-label="Next video">›</button></div>
   </section>
 
   <section id="house">
@@ -251,6 +267,7 @@ footer{font-family:var(--serif);font-size:17px}
 <footer>Sahvana Ranch · 752 JC Maples Rd, Gunter, TX<br>Message us with your dates to check availability</footer>
 <div class="bar" id="bar"><div><b id="barT">Sahvana Ranch</b><span id="barS">House + event hall</span></div><a class="cta" id="barGo" href="#avail">Check availability</a></div>
 <div class="toast" id="toast" role="status"></div>
+<div id="vlb" role="dialog" aria-label="Video viewer"><video id="vlv" playsinline muted controls preload="auto"></video><div id="vlw"></div><div id="vlc"></div><button id="vlx" aria-label="Close">✕</button><button id="vlp" aria-label="Previous video">‹</button><button id="vln" aria-label="Next video">›</button></div>
 <div id="lb" role="dialog" aria-label="Photo viewer"><img id="lbi" alt=""><button id="lbx" aria-label="Close">✕</button><button id="lbp" aria-label="Previous photo">‹</button><button id="lbn" aria-label="Next photo">›</button><div id="lbc"></div></div>
 <script>
 {
@@ -262,7 +279,7 @@ function gal(el,list,label){
   const g=el.querySelector('.gal'),c=el.querySelector('.gcount'),imgs=[...g.querySelectorAll('img')];
   const cur=()=>{if(g.scrollLeft+g.clientWidth>=g.scrollWidth-4)return imgs.length-1;const gl=g.getBoundingClientRect().left;const i=imgs.findIndex(im=>im.getBoundingClientRect().left-gl>=-im.offsetWidth/2);return Math.max(0,i)};
   const go=d=>{let j=cur()+d;if(j>=imgs.length)j=0;if(j<0)j=imgs.length-1;g.scrollTo({left:imgs[j].offsetLeft-imgs[0].offsetLeft,behavior:'smooth'})};
-  const fill=()=>{const k=cur();imgs.forEach((im,i)=>{if(i<=k+2&&im.dataset.src){im.src=im.dataset.src;delete im.dataset.src}})};
+  const fill=()=>{imgs.forEach(im=>{if(im.dataset.src){im.src=im.dataset.src;delete im.dataset.src}})};
   new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){fill();o.disconnect()}},{rootMargin:'400px 0px'}).observe(g);
   g.addEventListener('scroll',()=>{c.textContent=`${cur()+1} / ${imgs.length}`;fill()},{passive:true});
   el.querySelector('.gprev').addEventListener('click',()=>go(-1));
@@ -271,7 +288,7 @@ function gal(el,list,label){
   imgs.forEach((im,i)=>im.addEventListener('click',()=>openLb(list,i)));
 }
 let L=[],I=0;
-const show=()=>{$('#lbi').src=L[I];$('#lbc').textContent=`${I+1} / ${L.length}`};
+const show=()=>{$('#lbi').src=L[I];$('#lbc').textContent=`${I+1} / ${L.length}`;[1,-1,2].forEach(d=>{const im=new Image();im.src=L[(I+d+L.length)%L.length]})};
 function openLb(list,i){L=list;I=i;show();$('#lb').classList.add('on');$('#lbx').focus()}
 const close=()=>{$('#lb').classList.remove('on')};
 const step=d=>{I=(I+d+L.length)%L.length;show()};
@@ -329,7 +346,21 @@ fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d
  const upd=()=>{$('#vPrev').style.visibility=st.scrollLeft>4?'visible':'hidden';$('#vNext').style.visibility=st.scrollLeft+st.clientWidth<st.scrollWidth-4?'visible':'hidden'};
  $('#vPrev').addEventListener('click',()=>st.scrollBy({left:-w(),behavior:'smooth'}));$('#vNext').addEventListener('click',()=>st.scrollBy({left:w(),behavior:'smooth'}));
  st.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()}
-document.querySelectorAll('.vc video').forEach(v=>v.addEventListener('play',()=>document.querySelectorAll('.vc video').forEach(o=>{if(o!==v)o.pause()})));
+{const btns=[...document.querySelectorAll('.vbtn')],V=btns.map(b=>({src:b.dataset.src,cap:b.dataset.cap})),box=$('#vlb'),vid=$('#vlv');let k=0,pre=null;
+ const load=()=>{box.classList.add('wait');vid.src=V[k].src;$('#vlc').textContent=`${V[k].cap}  ·  ${k+1} / ${V.length}`;const p=vid.play();if(p)p.catch(()=>{});
+   if(pre)pre.remove();pre=document.createElement('link');pre.rel='preload';pre.as='video';pre.href=V[(k+1)%V.length].src;document.head.appendChild(pre)};
+ const open=i=>{k=i;box.classList.add('on');document.body.style.overflow='hidden';load()};
+ const close=()=>{vid.pause();vid.removeAttribute('src');vid.load();box.classList.remove('on','wait');document.body.style.overflow=''};
+ const step=d=>{k=(k+d+V.length)%V.length;load()};
+ ['playing','canplay'].forEach(ev=>vid.addEventListener(ev,()=>box.classList.remove('wait')));
+ vid.addEventListener('waiting',()=>box.classList.add('wait'));
+ vid.addEventListener('ended',()=>step(1));
+ vid.addEventListener('stalled',()=>{const t=vid.currentTime;setTimeout(()=>{if(box.classList.contains('on')&&vid.currentTime===t&&!vid.paused){vid.load();vid.currentTime=t;vid.play().catch(()=>{})}},2500)});
+ btns.forEach((b,i)=>b.addEventListener('click',()=>open(i)));
+ $('#vlx').addEventListener('click',close);$('#vlp').addEventListener('click',()=>step(-1));$('#vln').addEventListener('click',()=>step(1));
+ let sx=null;box.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+ box.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)step(dx<0?1:-1)});
+ document.addEventListener('keydown',e=>{if(!box.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});}
 gal($('#g-ceremony'),EV('ceremony'),'Wedding ceremonies');gal($('#g-reception'),EV('reception'),'Receptions');gal($('#g-haldi'),EV('haldi'),'Haldi and mehendi');gal($('#g-outdoor'),EV('outdoor'),'Outdoor celebrations');
 $('#barGo').addEventListener('click',e=>{e.preventDefault();if($('#barGo').dataset.msg){$('#avGo').click();window.open($('#avGo').href,'_blank','noopener')}else $('#avail').scrollIntoView({behavior:'smooth',block:'start'})});
 /* hide the bottom bar while the calendar is on screen; highlight the current tab */
