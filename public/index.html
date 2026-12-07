@@ -325,6 +325,8 @@ textarea.notebody{width:100%;min-height:46vh;font:inherit;font-size:16px;line-he
 
 /* ===== clean phone shell (kept last so it wins) ===== */
 .hmenu{display:none}
+header .wrap{position:relative}
+.hadd{position:absolute;right:0;top:4px;min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--brand);color:#fff;font:700 16px/1 inherit;cursor:pointer;box-shadow:0 4px 14px rgba(232,85,63,.3)}
 .srow{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
 .srow:last-child{border-bottom:0}
 .srow .dot{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
@@ -338,6 +340,7 @@ textarea.notebody{width:100%;min-height:46vh;font:inherit;font-size:16px;line-he
  .hmenu{display:grid;place-items:center;position:absolute;right:0;top:0;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0}
  .hmenu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
  .fab{display:none!important}
+ .hadd{display:none}
  main.band{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
  .bnav{left:10px!important;right:10px!important;bottom:max(10px,calc(env(safe-area-inset-bottom) + 4px))!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;border:1px solid var(--line)!important;border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.13);padding:4px!important;background:var(--bg)}
  .bnav button{min-height:56px!important;font-size:11px!important;white-space:nowrap;gap:2px!important;border-radius:18px;padding:0}
@@ -357,22 +360,15 @@ textarea.notebody{width:100%;min-height:46vh;font:inherit;font-size:16px;line-he
 <body>
 <header class="band"><div class="wrap">
   <h1>Sahvana Ranch</h1><button class="hmenu" id="hmenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><p class="sub">Bookings, tours and payments you handle yourself — no Airbnb in the middle.</p>
-  <div class="acts4">
-    <button class="act" id="aBook" style="background:var(--book)"><span class="n">1</span><span>Add booking<small>Guest, dates, price</small></span></button>
-    <button class="act" id="aTour" style="background:var(--tour)"><span class="n">2</span><span>Schedule tour<small>Date, time, visitor</small></span></button>
-    <button class="act" id="aPay" style="background:var(--paid)"><span class="n">3</span><span>Payments<small>Record &amp; see balances</small></span></button>
-    <button class="act" id="aBlock" style="background:var(--block)"><span class="n">4</span><span>Block dates<small>Shows on calendar</small></span></button>
-  </div>
+  <button class="hadd" id="hadd">+ Add</button>
   <div id="banner"></div>
   <div class="kpis" id="kpis"></div>
   <nav class="tabs scroll" id="tabs">
     <a href="#today" data-v="today">Today</a>
     <a href="#calendar" data-v="calendar">Calendar</a>
     <a href="#bookings" data-v="bookings">Bookings</a>
-    <a href="#tours" data-v="tours">Tours</a>
     <a href="#payments" data-v="payments">Payments</a>
     <a href="#venue" data-v="venue">Venue</a>
-    <a href="#guests" data-v="guests">Guests</a>
     <a href="#properties" data-v="properties">Properties</a>
   </nav>
 </div></header>
@@ -452,13 +448,13 @@ const hallTxt=b=>{if(!b.hallOn||!(b.hallDays||[]).length)return'';const d=[...b.
 const stayDays=b=>{const out=[];if(!b.checkIn||!b.checkOut)return out;for(let d=b.checkIn;d<=b.checkOut;d=addDays(d,1)){out.push(d);if(out.length>60)break}return out};
 const CST={none:{l:'Not sent',c:'#6b7280'},sent:{l:'Sent · waiting',c:'var(--hold)'},signed:{l:'Signed',c:'var(--paid)'}};
 const needsContract=b=>counts(b)&&b.source!=='Airbnb';
-const conTag=b=>needsContract(b)?(b.contractStatus==='signed'?`<span class="tag" style="background:var(--paid)">Contract signed</span>`:b.contractStatus==='sent'?`<span class="tag" style="background:var(--hold)">Contract sent</span>`:`<span class="tag" style="background:#6b7280">No contract</span>`):'';
+const conTag=b=>needsContract(b)?(b.contractStatus==='signed'?`<span class="tag" style="background:var(--paid)">Contract signed</span>`:b.contractStatus==='sent'?`<span class="tag" style="background:var(--hold)">Contract sent</span>`:`<span class="tag" style="background:#6b7280">Contract not sent</span>`):'';
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 let assets=null;
 const isPhone=()=>{try{return window.matchMedia('(max-width:600px)').matches}catch(e){return false}};
 function bRow(b,pay){const c=calc(b),k=look(b),pl=payLook(b),blk=b.status==='blocked',col=pay?pl.c:k.c;
   const line=[`${fmtD(b.checkIn)} → ${fmtD(b.checkOut)}`,blk?'':`${c.n} night${c.n==1?'':'s'}`,c.hallDays&&!blk?'hall '+hallTxt(b):'',pay?'':({'Paid in full':'paid','Payment pending · part paid':'part paid','Payment pending':'unpaid'}[k.l]||k.l)].filter(Boolean).join(' · ');
-  const con=needsContract(b)&&b.contractStatus!=='signed'?`<small class="cw">Contract ${b.contractStatus==='sent'?'sent, not signed yet':'not sent'}</small>`:'';
+  const con=needsContract(b)&&b.contractStatus!=='signed'?`<small class="cw">Contract ${b.contractStatus==='sent'?'sent':'not sent'}</small>`:'';
   const money=pay&&!blk?`<small>${c.balance>0.005?`<span class="owe">${money_(c.balance)} due</span> · `:''}Paid ${money_(c.paid)} of ${money_(c.due)}${pay&&b.msgLog&&b.msgLog.reminder&&c.balance>0.005?` · reminder sent ${esc(fmtD(String(b.msgLog.reminder.at).slice(0,10)))}`:''}</small>`:'';
   return`<button class="lrow" data-id="${esc(b.id)}"${pay?' data-pay="1"':''} style="--c:${col}"><b>${esc(b.guest||(blk?'Blocked':'Guest'))}</b><small>${esc(line)}</small>${money}${con}</button>`}
 const money_=n=>money(n);
@@ -600,7 +596,7 @@ function calendar(){
     if(a.tour){const t=a.tour;return`<li style="--c:var(--tour)" data-tour="${esc(t.id)}"><b>Tour · ${esc(t.name||'Visitor')}</b><small>${esc(fmtWD(t.date))} at ${esc(fmtT(t.time))} · ${esc(pName(t.propertyId))}</small></li>`}
     const b=a.b,c=calc(b),k=look(b);
     if(b.status==='blocked')return`<li style="--c:var(--block)" data-id="${esc(b.id)}"><b>Blocked${b.guest?' · '+esc(b.guest):''}</b><small>${esc(fmtD(b.checkIn))} → ${esc(fmtD(b.checkOut))} · ${esc(pName(b.propertyId))}</small></li>`;
-    return`<li style="--c:${k.c}" data-id="${esc(b.id)}"><b>${esc(b.guest||'Guest')}</b><small>${esc(fmtD(b.checkIn))} → ${esc(fmtD(b.checkOut))} · ${c.n} night${c.n==1?'':'s'}${b.hallOn&&c.hallDays?' · hall '+esc(hallTxt(b)):''} · ${esc(k.l)}</small>${c.balance>0.005?`<small class="owe">${money(c.balance)} still owed</small>`:''}${needsContract(b)&&b.contractStatus!=='signed'?`<small style="color:var(--hold);font-weight:700">Contract ${b.contractStatus==='sent'?'sent, not signed yet':'not sent'}</small>`:''}</li>`}).join('')}</ul>`:'<p class="note">Nothing coming up yet.</p>'}</aside></div>`;
+    return`<li style="--c:${k.c}" data-id="${esc(b.id)}"><b>${esc(b.guest||'Guest')}</b><small>${esc(fmtD(b.checkIn))} → ${esc(fmtD(b.checkOut))} · ${c.n} night${c.n==1?'':'s'}${b.hallOn&&c.hallDays?' · hall '+esc(hallTxt(b)):''} · ${esc(k.l)}</small>${c.balance>0.005?`<small class="owe">${money(c.balance)} still owed</small>`:''}${needsContract(b)&&b.contractStatus!=='signed'?`<small style="color:var(--hold);font-weight:700">Contract ${b.contractStatus==='sent'?'sent':'not sent'}</small>`:''}</li>`}).join('')}</ul>`:'<p class="note">Nothing coming up yet.</p>'}</aside></div>`;
 }
 
 /* ---------- bookings list ---------- */
@@ -665,7 +661,7 @@ function payments(){
   <h3 class="h"><span class="dot" style="background:var(--owe)"></span>Needs payment</h3>
   ${owing.length?`<div class="ulist">${owing.map(b=>bRow(b,1)).join('')}</div>`:'<div class="empty">Everyone is paid up.</div>'}
   <h3 class="h"><span class="dot" style="background:var(--paid)"></span>Recent payments</h3>
-  ${log.length?`<div class="plist">${log.slice(0,25).map(p=>`<div class="vr" data-id="${esc(p.b.id)}"><span>${esc(fmtD(p.date))} · ${esc(p.b.guest||'Guest')}<br><small>${esc(p.method||'')}</small></span><div>${money(+p.amount||0)}</div></div>`).join('')}</div>`:'<div class="empty">No payments recorded yet.</div>'}
+  ${log.length?`<div class="plist">${log.slice(0,5).map(p=>`<div class="vr" data-id="${esc(p.b.id)}"><span>${esc(fmtD(p.date))} · ${esc(p.b.guest||'Guest')}<br><small>${esc(p.method||'')}</small></span><div>${money(+p.amount||0)}</div></div>`).join('')}</div>`:'<div class="empty">No payments recorded yet.</div>'}
   ${paidFull.length?`<details><summary>Paid in full (${paidFull.length})</summary><div class="ulist">${paidFull.map(b=>bRow(b,1)).join('')}</div></details>`:''}`;
   const head='<thead><tr><th>Guest</th><th>Stay</th><th class="num">To collect</th><th class="num">Paid</th><th class="num">Balance</th><th>Payment</th></tr></thead>';
   return`${propChips()}
@@ -674,7 +670,7 @@ function payments(){
   <h3 class="h"><span class="dot" style="background:var(--owe)"></span>Needs payment</h3>
   ${owing.length?`<div class="scroll"><table class="stack">${head}<tbody>${owing.map(row).join('')}</tbody></table></div><p class="note">Tap a booking to record a payment.</p>`:'<div class="empty">Everyone is paid up.</div>'}
   <h3 class="h"><span class="dot" style="background:var(--paid)"></span>Recent payments</h3>
-  ${log.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Guest</th><th>Method</th><th class="num">Amount</th></tr></thead><tbody>${log.slice(0,25).map(p=>`<tr data-id="${esc(p.b.id)}" data-pay="1" style="--c:var(--paid)"><td style="white-space:nowrap">${esc(fmtDY(p.date))}</td><td>${esc(p.b.guest||'Guest')}</td><td>${esc(p.method||'')}</td><td class="num"><b>${money(+p.amount||0)}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No payments recorded yet.</div>'}
+  ${log.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Guest</th><th>Method</th><th class="num">Amount</th></tr></thead><tbody>${log.slice(0,5).map(p=>`<tr data-id="${esc(p.b.id)}" data-pay="1" style="--c:var(--paid)"><td style="white-space:nowrap">${esc(fmtDY(p.date))}</td><td>${esc(p.b.guest||'Guest')}</td><td>${esc(p.method||'')}</td><td class="num"><b>${money(+p.amount||0)}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No payments recorded yet.</div>'}
   ${paidFull.length?`<details><summary>Paid in full (${paidFull.length})</summary><div class="scroll"><table class="stack">${head}<tbody>${paidFull.map(row).join('')}</tbody></table></div></details>`:''}`;
 }
 
@@ -742,7 +738,7 @@ function openSheet(kind){
   const B=(id,col,t,sub)=>`<button class="srow" data-sheet="${id}"><span class="dot" style="background:${col}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[id]||''}</svg></span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
   $('#modal').style.setProperty('--mc','var(--ink)');
   $('#modal').innerHTML=`<div class="vh"><h2>${kind==='more'?'Menu':'Add'}</h2><button class="x" id="cancel" aria-label="Close">✕</button></div><div class="sheet list">${kind==='more'
-    ?B('venue','#c2416b','Venue &amp; share','Photos, details and links for guests')+B('tours','var(--tour)','Tours','Scheduled visits')+B('guests','#1f8a83','Guests','Everyone who has stayed')+B('properties','var(--block)','Properties &amp; prices','Rates, hall price, deposit, limits')+B('import','#e0565b','Import from Airbnb','Bring in Airbnb reservations')
+    ?B('venue','#c2416b','Venue &amp; share','Photos, details and links for guests')+B('properties','var(--block)','Properties &amp; prices','Rates, hall price, deposit, limits')+B('import','#e0565b','Import from Airbnb','Bring in Airbnb reservations')
     +B('backup','#1f8a83','Backup &amp; log out','Download or restore a backup')
     :B('book','var(--book)','New booking','Guest, dates, hall, price')+B('tour','var(--tour)','Schedule tour','Date, time, visitor')+B('pay','var(--paid)','Record payment','See who still owes')+B('block','var(--block)','Block dates','Grey out days on the calendar')+B('note','#b8860b','New note','To-dos, contacts, ideas')}</div>`;
   $('#ov').classList.add('on');
@@ -1104,8 +1100,7 @@ function todayGroups(){
   return[
     {k:'out',l:'Checking out',list:bs.filter(b=>b.checkOut===TODAY||b.checkOut===tom).sort(by('checkOut'))},
     {k:'stay',l:'Currently hosting',list:bs.filter(b=>b.checkIn<=TODAY&&b.checkOut>TODAY).sort(by('checkOut'))},
-    {k:'soon',l:'Arriving soon',list:bs.filter(b=>b.checkIn>TODAY&&b.checkIn<=wk).sort(by('checkIn'))},
-    {k:'up',l:'Upcoming',list:bs.filter(b=>b.checkIn>wk&&b.checkIn<=mo).sort(by('checkIn'))},
+    {k:'up',l:'Upcoming',list:bs.filter(b=>b.checkIn>TODAY&&b.checkIn<=mo).sort(by('checkIn'))},
     {k:'tours',l:'Tours',list:S.tours.filter(t=>t.status==='scheduled'&&t.date>=TODAY&&(filterProp==='all'||t.propertyId===filterProp)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))},
     {k:'hold',l:'Pending requests',list:S.bookings.filter(b=>inFilter(b)&&b.status==='inquiry'&&b.checkOut>=TODAY).sort(by('checkIn'))},
   ]}
@@ -1132,13 +1127,13 @@ function today(){
   const g=G.find(x=>x.k===todayTab);const hr=new Date().getHours();
   const hi=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const cnt=k=>G.find(x=>x.k===k).list.length;
-  const bits=[cnt('out')?`${cnt('out')} checking out`:'',cnt('stay')?`${cnt('stay')} staying now`:'',cnt('soon')?`${cnt('soon')} arriving this week`:'',cnt('tours')?`${cnt('tours')} tour${cnt('tours')==1?'':'s'} coming up`:''].filter(Boolean);
+  const bits=[cnt('out')?`${cnt('out')} checking out`:'',cnt('stay')?`${cnt('stay')} staying now`:'',(()=>{const n=G.find(x=>x.k==='up').list.filter(b=>b.checkIn<=addDays(TODAY,7)).length;return n?`${n} arriving this week`:''})(),cnt('tours')?`${cnt('tours')} tour${cnt('tours')==1?'':'s'} coming up`:''].filter(Boolean);
   const {v}=venueProfile();const cover=(v.photos||[])[0];
   return`${propChips()}${cover?`<div class="hero"><img src="${esc(fileUrl(cover.id))}" alt=""><b>${esc(v.title||'Sahvana Ranch')}</b></div>`:''}
   <div class="hello"><h2>${hi}!</h2><p>${bits.length?esc(bits.join(' · ')):'Nothing happening this week — a good time to plan.'}</p></div>
   <div class="pills">${G.map(x=>`<button class="pill ${x.k===todayTab?'on':''}" data-tk="${x.k}">${esc(x.l)}<span class="n">${x.list.length}</span></button>`).join('')}</div>
   ${g.list.length?`<div class="tcards">${g.k==='tours'?g.list.map(tourTCard).join(''):g.list.map(b=>tCard(b,g.k)).join('')}</div>`
-   :`<div class="tempty">${{out:'Nobody is checking out today or tomorrow.',stay:'No guests are staying right now.',soon:'No arrivals in the next 7 days.',up:'Nothing booked in the coming weeks yet.',tours:'No tours scheduled.',hold:'No pending requests.'}[g.k]}</div>`}
+   :`<div class="tempty">${{out:'Nobody is checking out today or tomorrow.',stay:'No guests are staying right now.',soon:'No arrivals in the next 7 days.',up:'Nothing booked in the next 6 weeks yet.',tours:'No tours scheduled.',hold:'No pending requests.'}[g.k]}</div>`}
   ${todayNotes()}`;
 }
 let notesAll=false;
@@ -1252,11 +1247,11 @@ function drawVenueEdit(){const v=vdraft;const P=prop(v.pid)||{};
   <div class="foot"><div><button class="btn" id="cancel2">Close</button><button class="btn pri" id="vSave">Save</button></div></div>`}
 
 /* ---------- render ---------- */
-const VIEWS={today,venue,calendar,bookings,tours,payments,notes:today,guests,properties};
+const VIEWS={today,venue,calendar,bookings,tours,payments,notes:today,guests:bookings,properties};
 function render(){
   banner();kpis();
   for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.dataset.v===view);
-  $('#kpis').classList.toggle('off',(isPhone()&&view!=='calendar')||view==='today'||view==='venue');
+  $('#kpis').classList.add('off');
   for(const b of document.querySelectorAll('#bnav button'))b.classList.toggle('on',b.dataset.go===view||(b.dataset.go==='more'&&(view==='venue'||view==='notes'||view==='guests'||view==='properties')));
   const v=$('#view');
   if(mode==='loading'||(mode==='cloud'&&!S.loaded.bookings&&!S.bookings.length)){v.innerHTML='<div class="empty">Loading your bookings…</div>';return}
@@ -1270,12 +1265,9 @@ function render(){
 function route(){const h=location.hash.slice(1);view=VIEWS[h]?h:'today';render()}
 
 /* ---------- events ---------- */
-$('#aBook').addEventListener('click',()=>{if(!needProp())openBooking(null)});
-$('#aTour').addEventListener('click',()=>{if(!needProp())openTour(null)});
-$('#aPay').addEventListener('click',()=>{location.hash='payments';$('#tabs').scrollIntoView({behavior:'smooth',block:'start'})});
-$('#aBlock').addEventListener('click',()=>{if(!needProp())openBooking(null,null,'blocked')});
 window.addEventListener('hashchange',route);
 $('#hmenu')?.addEventListener('click',()=>openSheet('more'));
+$('#hadd')?.addEventListener('click',()=>openSheet('add'));
 $('#bnav').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.go==='add'){openSheet('add');return}if(t.dataset.go==='more'){openSheet('more');return}location.hash=t.dataset.go;window.scrollTo(0,0)});
 $('#fab').addEventListener('click',()=>openSheet('add'));
 try{window.matchMedia('(max-width:600px)').addEventListener('change',()=>render())}catch(e){}
