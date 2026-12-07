@@ -70,6 +70,27 @@ footer{margin:56px 0 0;padding:26px max(5vw,18px) 40px;border-top:1px solid var(
 .loc p{margin:0}.loc .cta{background:var(--ink);color:var(--bg);box-shadow:none}
 .sticky{display:none}
 @media(max-width:700px){.sticky{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20}.sticky .cta{flex:1}footer{padding-bottom:96px}.ctarow .cta.main{display:none}}
+.av{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.avh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.avh b{font-size:18px}
+.avh button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer;line-height:1;padding:0 0 3px}
+.avh button:disabled{opacity:.3;cursor:default}
+.avg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.avg .dw{font-size:12.5px;color:var(--mut);font-weight:600;padding:4px 0}
+.avg button{aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--ink);font:600 15px/1 Figtree,system-ui,sans-serif;cursor:pointer;min-height:40px;position:relative}
+.avg button:hover:not(:disabled){outline:1.5px solid var(--ink)}
+.avg button.x{color:light-dark(#b5b5b5,#5c5c5c);text-decoration:line-through;cursor:not-allowed}
+.avg button.past{color:light-dark(#c8c8c8,#4a4a4a);cursor:default}
+.avg button.today::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--rose);transform:translateX(-50%)}
+.avg button.sel{background:var(--ink);color:var(--bg)}
+.avg button.mid{background:light-dark(#f0f0f0,#2a2a2a);border-radius:8px}
+.avleg{display:flex;flex-wrap:wrap;gap:14px;margin:12px 2px 0;font-size:14px;color:var(--mut)}
+.avleg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.avpick{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.avpick p{margin:0;font-weight:600}.avpick small{display:block;color:var(--mut);font-weight:400;font-size:14px}
+.avpick .bad{color:#d93a3a}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
 #lb{position:fixed;inset:0;z-index:50;background:rgba(8,8,8,.95);display:none;align-items:center;justify-content:center}
 #lb.on{display:flex}#lb img{max-width:100vw;max-height:88vh;object-fit:contain}
 #lb button{position:absolute;width:50px;height:50px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 4px}
@@ -85,7 +106,7 @@ footer{margin:56px 0 0;padding:26px max(5vw,18px) 40px;border-top:1px solid var(
   <div class="in">
     <h1>Sahvana Ranch</h1>
     <p>A modern ranch stay with a private pool and event hall on 8.7 acres in Gunter, TX</p>
-    <div class="ctarow"><a class="cta main" href="https://ig.me/m/sahvana_ranch" target="_blank" rel="noopener">Check availability</a><a class="cta ghost" href="#h-events">See photos</a></div>
+    <div class="ctarow"><a class="cta main" href="#avail">Check availability</a><a class="cta ghost" href="#h-events">See photos</a></div>
   </div>
 </header>
 
@@ -131,6 +152,17 @@ footer{margin:56px 0 0;padding:26px max(5vw,18px) 40px;border-top:1px solid var(
       <li>Washer, dryer and free Wi-Fi</li><li>Free on-site parking</li></ul></div>
   </section>
 
+  <section aria-labelledby="h-avail" id="avail">
+    <h2 id="h-avail">Check availability</h2>
+    <p class="sub">Tap your check-in and check-out dates. Crossed-out nights are already booked.</p>
+    <div class="av">
+      <div class="avh"><button id="avPrev" aria-label="Previous month">‹</button><b id="avMon"></b><button id="avNext" aria-label="Next month">›</button></div>
+      <div class="avg" id="avGrid" role="grid"></div>
+      <div class="avleg"><span><i style="background:var(--ink)"></i>Your dates</span><span><i style="background:light-dark(#d0d0d0,#555)"></i>Booked</span><span id="avUpd"></span></div>
+      <div class="avpick"><p id="avTxt">Select a check-in date<small>Check-in 3 PM · check-out 11 AM</small></p><a class="cta" id="avGo" href="https://ig.me/m/sahvana_ranch" target="_blank" rel="noopener">Message us</a></div>
+    </div>
+  </section>
+
   <section aria-labelledby="h-know">
     <h2 id="h-know">Good to know</h2>
     <div class="know">
@@ -157,8 +189,9 @@ footer{margin:56px 0 0;padding:26px max(5vw,18px) 40px;border-top:1px solid var(
   </section>
 </main>
 <footer>Sahvana Ranch · 752 JC Maples Rd, Gunter, TX<br>Message us with your dates to check availability</footer>
-<div class="sticky"><a class="cta" href="https://ig.me/m/sahvana_ranch" target="_blank" rel="noopener">Check availability</a></div>
+<div class="sticky" id="stick"><a class="cta" href="#avail">Check availability</a></div>
 
+<div class="toast" id="toast" role="status"></div>
 <div id="lb" role="dialog" aria-label="Photo viewer"><img id="lbi" alt=""><button id="lbx" aria-label="Close">✕</button><button id="lbp" aria-label="Previous photo">‹</button><button id="lbn" aria-label="Next photo">›</button><div id="lbc"></div></div>
 
 <script>
@@ -186,6 +219,46 @@ $('#lb').addEventListener('click',e=>{const id=e.target.id;if(id==='lbp')step(-1
 let sx=null;$('#lb').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
 $('#lb').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40)step(dx<0?1:-1)});
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+
+const AV_FALLBACK={"updated": "2026-12-06","booked": [["2026-12-10","2026-12-21"],["2026-12-21","2026-12-25"],["2026-12-30","2027-01-03"],["2027-01-15","2027-01-17"],["2027-02-23","2027-02-26"],["2027-02-26","2027-02-28"],["2027-03-10","2027-03-18"],["2027-04-01","2027-04-04"],["2027-04-23","2027-04-26"]]};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>parse(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const T=iso(new Date());
+let booked=new Set(),ci=null,co=null,mon=new Date();mon.setDate(1);
+function load(d){booked=new Set();for(const[a,b]of d.booked||[]){for(let x=parse(a);iso(x)<b;x.setDate(x.getDate()+1))booked.add(iso(x))}
+  if(d.updated)$('#avUpd').textContent='Updated '+fmt(d.updated);draw()}
+const first=new Date();first.setDate(1);const last=new Date(first);last.setMonth(last.getMonth()+17);
+function draw(){
+  $('#avMon').textContent=mon.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  $('#avPrev').disabled=mon<=first;$('#avNext').disabled=mon>=last;
+  const y=mon.getFullYear(),m=mon.getMonth(),start=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  let h=['S','M','T','W','T','F','S'].map(d=>`<div class="dw">${d}</div>`).join('')+'<div></div>'.repeat(start);
+  for(let d=1;d<=days;d++){const k=`${y}-${pad(m+1)}-${pad(d)}`;let c=[];
+    if(k<T)c.push('past');else if(booked.has(k)&&!(ci&&!co&&k>ci&&firstBlocked(ci)===k))c.push('x');
+    if(k===T)c.push('today');if(k===ci||k===co)c.push('sel');else if(ci&&co&&k>ci&&k<co)c.push('mid');
+    h+=`<button data-d="${k}" class="${c.join(' ')}" ${k<T?'disabled':''} aria-label="${fmt(k)}${c.includes('x')?', booked':''}">${d}</button>`}
+  $('#avGrid').innerHTML=h;summary()}
+function firstBlocked(a){for(let x=parse(a);;x.setDate(x.getDate()+1)){const k=iso(x);if(booked.has(k)&&k>a)return k;if(k>iso(last))return null}}
+function summary(){const t=$('#avTxt');
+  if(!ci){t.innerHTML='Select a check-in date<small>Check-in 3 PM · check-out 11 AM</small>';return}
+  if(!co){t.innerHTML=`Check-in ${fmt(ci)}<small>Now select your check-out date</small>`;return}
+  const n=Math.round((parse(co)-parse(ci))/864e5);
+  t.innerHTML=`${fmt(ci)} – ${fmt(co)} · ${n} night${n>1?'s':''}<small>These dates look open. Message us to book.</small>`}
+$('#avGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b||b.disabled)return;const k=b.dataset.d;
+  if(b.classList.contains('x')){toast('That night is already booked');return}
+  if(!ci||co||k<=ci){ci=k;co=null}
+  else{let ok=true;for(let x=parse(ci);iso(x)<k;x.setDate(x.getDate()+1))if(booked.has(iso(x)))ok=false;
+    if(!ok){toast('Some nights in between are booked. Pick other dates.');ci=k;co=null}else co=k}
+  draw()});
+$('#avPrev').addEventListener('click',()=>{mon.setMonth(mon.getMonth()-1);draw()});
+$('#avNext').addEventListener('click',()=>{mon.setMonth(mon.getMonth()+1);draw()});
+$('#avGo').addEventListener('click',()=>{const msg=ci&&co?`Hi! Is Sahvana Ranch available from ${fmt(ci)} to ${fmt(co)}? We're planning a `:`Hi! I'd like to check availability at Sahvana Ranch for `;
+  try{navigator.clipboard.writeText(msg).then(()=>toast('Message copied. Paste it in the chat.'),()=>{})}catch(x){}});
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+load(AV_FALLBACK);
+fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d)load(d)}).catch(()=>{});
 gal($('#g-events'),EVENTS,'Celebrations');
 gal($('#g-house'),HOUSE,'The house');
 }
