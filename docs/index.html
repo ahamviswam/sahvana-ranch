@@ -204,9 +204,50 @@ footer{font-family:var(--serif);font-size:17px}
 .faq p{margin:0 0 16px;color:var(--mut);max-width:62ch}
 .faq summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar{transition:none}}
+
+/* --- clean gallery look --- */
+.topnav{text-align:center;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.topnav .wm{font-family:var(--serif);font-weight:600;font-size:15px;letter-spacing:.32em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
+.topnav nav{display:flex;justify-content:center;gap:22px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.topnav nav::-webkit-scrollbar{display:none}
+.topnav nav a{flex:none;font-size:12px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--mut);padding:4px 0}
+.topnav nav a:hover{color:var(--ink)}
+@media(max-width:420px){.topnav nav{gap:13px}.topnav nav a{font-size:10.5px;letter-spacing:.14em}}
+.eyebrow{display:block;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;font-weight:600}
+.albums{display:grid;grid-template-columns:1fr;gap:34px;margin-top:22px}
+@media(min-width:640px){.albums{grid-template-columns:1fr 1fr;gap:40px 28px}}
+@media(min-width:980px){.albums{grid-template-columns:1fr 1fr 1fr}}
+.alb{display:block;border:0;padding:0;background:none;color:inherit;text-align:left;cursor:pointer;width:100%;font:inherit}
+.alb .ph{display:block;aspect-ratio:4/5;overflow:hidden;background:var(--soft)}
+.alb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.alb:hover img{transform:scale(1.03)}
+.alb b{display:block;font-family:var(--serif);font-weight:600;font-size:25px;line-height:1.15;margin-top:14px}
+.alb span.n{display:block;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+.hmos{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;aspect-ratio:16/9;margin:6px 0 10px;cursor:pointer}
+.hmos img{width:100%;height:100%;object-fit:cover;display:block;min-height:0}
+.hmos img:first-child{grid-row:span 2}
+@media(max-width:639px){.hmos{grid-template-columns:1fr 1fr;grid-template-rows:2fr 1fr;aspect-ratio:4/5}.hmos img:first-child{grid-column:span 2;grid-row:auto}.hmos img:nth-child(n+4){display:none}}
+.allbtn{background:none;border:1px solid var(--ink);color:var(--ink);padding:12px 20px;font:600 12px/1 inherit;font-family:inherit;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;margin:6px 0 18px}
+#alv{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+#alv.on{display:block}
+#alv .ah{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+#alv .ah button{border:0;background:none;color:var(--ink);font:600 12px/1 inherit;font-family:inherit;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;padding:10px 4px}
+#alv .ah .wm{margin-left:auto;font-family:var(--serif);font-weight:600;font-size:13px;letter-spacing:.3em;text-transform:uppercase}
+#alv .at{text-align:center;padding:38px 20px 26px}
+#alv .at h1{font-family:var(--serif);font-weight:600;font-size:clamp(36px,7vw,58px);line-height:1.05;margin:0}
+#alv .at p{margin:10px 0 0;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mut)}
+#alv .ag{columns:2;column-gap:6px;padding:0 6px 6px;max-width:1300px;margin:0 auto}
+@media(min-width:900px){#alv .ag{columns:3;column-gap:10px;padding:0 10px 10px}}
+#alv .ag img{width:100%;display:block;margin:0 0 6px;break-inside:avoid;cursor:zoom-in;background:var(--soft)}
+@media(min-width:900px){#alv .ag img{margin-bottom:10px}}
+#alv .anext{display:block;text-align:center;padding:40px 20px 60px;border:0;background:none;width:100%;cursor:pointer;color:var(--ink);font:inherit}
+#alv .anext span{display:block;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mut)}
+#alv .anext b{display:block;font-family:var(--serif);font-weight:600;font-size:28px;margin-top:6px}
+#lb{z-index:60}
 </style>
 </head>
 <body>
+<div class="topnav"><a class="wm" href="#">Sahvana Ranch</a><nav aria-label="Page sections"><a href="#photos">Gallery</a><a href="#videos">Videos</a><a href="#house">The house</a><a href="#avail">Dates</a><a href="#faq">FAQ</a></nav></div>
 <header class="cover">
   <img src="photos/ceremony-01.jpg" alt="Wedding ceremony set up in the Sahvana Ranch event hall" fetchpriority="high">
 </header>
@@ -231,7 +272,7 @@ footer{font-family:var(--serif);font-size:17px}
   <section id="house">
     <h2>The house</h2>
     <p class="sub">4 bedrooms · 3.5 baths · sleeps up to 15</p>
-    <div id="g-house"></div>
+    <div class="hmos" id="hmos" role="button" tabindex="0" aria-label="See all house photos"></div><button class="allbtn" id="hAll">See all 11 photos</button>
     <h3>Where you'll sleep</h3>
     <div class="beds"><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2M6 9V6h12v3"/></svg><b>Bedroom 1</b><span>King bed + floor mattress</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2M6 9V6h12v3"/></svg><b>Bedroom 2</b><span>Queen bed</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2M6 9V6h12v3"/></svg><b>Bedroom 3</b><span>Queen bed</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M19 3v18M5 9h14M5 16h14M8 6.5h8M8 13.5h8"/></svg><b>Bedroom 4</b><span>Bunk bed</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2.5 11.5a1.5 1.5 0 0 1 3 0V14h13v-2.5a1.5 1.5 0 0 1 3 0V18h-19zM5 18v2M19 18v2"/></svg><b>Living rooms</b><span>2 sofa beds</span></div></div>
     <h3>What the house offers</h3>
@@ -239,13 +280,10 @@ footer{font-family:var(--serif);font-size:17px}
   </section>
 
   <section id="photos">
+    <span class="eyebrow">Gallery</span>
     <h2>Celebrations at the ranch</h2>
-    <p class="sub">Real events hosted here. Swipe each row, or tap a photo to see it full screen.</p>
-    <h3>Wedding ceremonies</h3><div id="g-ceremony"></div>
-    <h3>Receptions</h3><div id="g-reception"></div>
-    <h3>Haldi &amp; mehendi</h3><div id="g-haldi"></div>
-    <h3>Outdoor celebrations</h3><div id="g-outdoor"></div>
-    <h3>Birthdays, showers &amp; parties</h3><div id="g-party"></div>
+    <p class="sub">Real events hosted at Sahvana Ranch. Tap an album to see every photo.</p>
+    <div class="albums" id="albums"></div>
   </section>
 
   <section id="videos">
@@ -300,6 +338,7 @@ footer{font-family:var(--serif);font-size:17px}
 <div class="bar" id="bar"><div><b id="barT">Sahvana Ranch</b><span id="barS">House + event hall</span></div><a class="cta" id="barGo" href="#avail">Check availability</a></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="vlb" role="dialog" aria-label="Video viewer"><div id="vlbar"><i></i></div><video id="vlv" playsinline preload="auto"></video><div id="vlw"></div><div id="vlc"></div><div id="vlt"></div><button id="vlx" aria-label="Close">✕</button><button id="vlpp" aria-hidden="true" tabindex="-1">▶</button><button id="vlm" aria-label="Sound on or off">🔊</button><button id="vlf" aria-label="Full screen">⛶</button><button id="vlp" aria-label="Previous video">‹</button><button id="vln" aria-label="Next video">›</button></div>
+<div id="alv" role="dialog" aria-label="Photo album"><div class="ah"><button id="alBack">‹ Back</button><span class="wm">Sahvana Ranch</span></div><div class="at"><h1 id="alT"></h1><p id="alN"></p></div><div class="ag" id="alG"></div><button class="anext" id="alNext"><span>Next album</span><b id="alNextT"></b></button></div>
 <div id="lb" role="dialog" aria-label="Photo viewer"><img id="lbi" alt=""><button id="lbx" aria-label="Close">✕</button><button id="lbp" aria-label="Previous photo">‹</button><button id="lbn" aria-label="Next photo">›</button><div id="lbc"></div></div>
 <script>
 {
@@ -409,13 +448,29 @@ fetch('availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d
  let sx=null;box.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
  box.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)step(dx<0?1:-1)});
  document.addEventListener('keydown',e=>{if(!box.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});}
-gal($('#g-party'),EV('party'),'Birthdays and baby showers');gal($('#g-ceremony'),EV('ceremony'),'Wedding ceremonies');gal($('#g-reception'),EV('reception'),'Receptions');gal($('#g-haldi'),EV('haldi'),'Haldi and mehendi');gal($('#g-outdoor'),EV('outdoor'),'Outdoor celebrations');
+const ALB=[{k:'house',t:'The house',l:HOUSE,c:0},{k:'ceremony',t:'Wedding ceremonies',l:EV('ceremony'),c:0},{k:'reception',t:'Receptions',l:EV('reception'),c:0},{k:'haldi',t:'Haldi & mehendi',l:EV('haldi'),c:0},{k:'outdoor',t:'Outdoor celebrations',l:EV('outdoor'),c:0},{k:'party',t:'Birthdays, showers & parties',l:EV('party'),c:0}];
+$('#albums').innerHTML=ALB.map((a,i)=>`<button class="alb" data-al="${i}"><span class="ph"><img src="${a.l[a.c]}" alt="" loading="lazy" decoding="async"></span><b>${a.t.replace('&','&amp;')}</b><span class="n">${a.l.length} photos</span></button>`).join('');
+let AI=-1;
+function openAlb(i,push=true){AI=i;const a=ALB[i];$('#alT').textContent=a.t;$('#alN').textContent=`${a.l.length} photos · Sahvana Ranch`;
+  $('#alG').innerHTML=a.l.map((u,j)=>`<img src="${u}" alt="${a.t} photo ${j+1}" loading="${j<4?'eager':'lazy'}" decoding="async" data-j="${j}">`).join('');
+  const n=ALB[(i+1)%ALB.length];$('#alNextT').textContent=n.t;
+  const v=$('#alv');v.classList.add('on');v.scrollTop=0;document.body.style.overflow='hidden';
+  if(push)history.pushState({alb:i},'','#album-'+a.k)}
+function closeAlb(){$('#alv').classList.remove('on');document.body.style.overflow='';AI=-1}
+$('#albums').addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(b)openAlb(+b.dataset.al)});
+$('#alG').addEventListener('click',e=>{const j=e.target.dataset.j;if(j!=null)openLb(ALB[AI].l,+j)});
+$('#alNext').addEventListener('click',()=>openAlb((AI+1)%ALB.length,false));
+$('#alBack').addEventListener('click',()=>{if(history.state&&history.state.alb!=null)history.back();else closeAlb()});
+addEventListener('popstate',()=>{if($('#alv').classList.contains('on'))closeAlb()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#alv').classList.contains('on')&&!$('#lb').classList.contains('on'))$('#alBack').click()});
+{const m=location.hash.match(/^#album-(\w+)/);if(m){const i=ALB.findIndex(a=>a.k===m[1]);if(i>=0)openAlb(i,false)}}
 $('#barGo').addEventListener('click',e=>{e.preventDefault();if($('#barGo').dataset.msg){$('#avGo').click();window.open($('#avGo').href,'_blank','noopener')}else $('#avail').scrollIntoView({behavior:'smooth',block:'start'})});
 /* hide the bottom bar while the calendar is on screen; highlight the current tab */
 const bar=$('#bar');
 new IntersectionObserver(es=>{for(const e of es)bar.classList.toggle('hide',e.isIntersecting)},{threshold:.25}).observe($('#avail'));
 
-gal($('#g-house'),HOUSE,'The house');
+$('#hmos').innerHTML=HOUSE.slice(0,5).map((u,i)=>`<img src="${u}" alt="" loading="lazy" decoding="async">`).join('');
+$('#hmos').addEventListener('click',()=>openAlb(0));$('#hAll').addEventListener('click',()=>openAlb(0));
 }
 </script>
 </body>
