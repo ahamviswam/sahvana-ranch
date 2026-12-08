@@ -430,6 +430,8 @@ header.band h1{font-size:15px!important;letter-spacing:.32em!important;text-tran
 @media(min-width:900px){#valv .ag{columns:3;column-gap:8px}}
 #valv .ag img{width:100%;display:block;margin:0 0 5px;break-inside:avoid;cursor:zoom-in}
 #lb{z-index:80}
+
+#lb,#lb img{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
