@@ -469,7 +469,7 @@ $('#barGo').addEventListener('click',e=>{e.preventDefault();if($('#barGo').datas
 const bar=$('#bar');
 new IntersectionObserver(es=>{for(const e of es)bar.classList.toggle('hide',e.isIntersecting)},{threshold:.25}).observe($('#avail'));
 
-$('#hmos').innerHTML=HOUSE.slice(0,5).map((u,i)=>`<img src="${u}" alt="" loading="lazy" decoding="async">`).join('');
+$('#hmos').innerHTML=(()=>{const c=HOUSE.find(u=>/-front\.jpg$/.test(u));return c?[c,...HOUSE.filter(u=>u!==c)]:HOUSE})().slice(0,5).map((u,i)=>`<img src="${u}" alt="" loading="lazy" decoding="async">`).join('');
 $('#hmos').addEventListener('click',()=>openAlb(0));$('#hAll').addEventListener('click',()=>openAlb(0));
 }
 </script>
