@@ -272,7 +272,7 @@ footer{font-family:var(--serif);font-size:17px}
   <section id="house">
     <h2>The house</h2>
     <p class="sub">4 bedrooms · 3.5 baths · sleeps up to 15</p>
-    <div class="hmos" id="hmos" role="button" tabindex="0" aria-label="See all house photos"></div><button class="allbtn" id="hAll">See all 22 photos</button>
+    <div class="hmos" id="hmos" role="button" tabindex="0" aria-label="See all house photos"></div><button class="allbtn" id="hAll">See all 26 photos</button>
     <h3>Where you'll sleep</h3>
     <div class="beds"><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2M6 9V6h12v3"/></svg><b>Bedroom 1</b><span>King bed + floor mattress</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2M6 9V6h12v3"/></svg><b>Bedroom 2</b><span>Queen bed</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M3 18v2M21 18v2M6 9V6h12v3"/></svg><b>Bedroom 3</b><span>Queen bed</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M19 3v18M5 9h14M5 16h14M8 6.5h8M8 13.5h8"/></svg><b>Bedroom 4</b><span>Bunk bed</span></div><div class="bedc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2.5 11.5a1.5 1.5 0 0 1 3 0V14h13v-2.5a1.5 1.5 0 0 1 3 0V18h-19zM5 18v2M19 18v2"/></svg><b>Living rooms</b><span>2 sofa beds</span></div></div>
     <h3>What the house offers</h3>
@@ -343,7 +343,7 @@ footer{font-family:var(--serif);font-size:17px}
 <script>
 {
 const EV=g=>Array.from({length:{"ceremony": 10, "reception": 8, "haldi": 6, "outdoor": 12, "party": 5}[g]},(_,i)=>`photos/${g}-${String(i+1).padStart(2,'0')}.jpg`);
-const HOUSE=['01-front','02-aerial','03-backyard-pool','04-patio','05-living-room','06-kitchen','07-kitchen-bar','08-dining','09-dining-2','10-front-living','11-master-bedroom','12-master-bath','13-bedroom-2','14-bedroom-3','15-bunk-room','16-upstairs-living','17-loft-workspace','18-bathroom-2','19-powder-room','20-laundry','21-backyard-view','22-drive-in'].map(n=>`photos/house-${n}.jpg`);
+const HOUSE=['01-front','02-aerial','03-aerial-back','04-backyard-pool','05-patio','06-living-room','07-kitchen','08-kitchen-bar','09-dining','10-dining-2','11-front-living','12-master-bedroom','13-master-bath','14-bedroom-2','15-bedroom-3','16-bunk-room','17-upstairs-living','18-loft-workspace','19-bathroom-2','20-powder-room','21-laundry','22-backyard-view','23-aerial-pond','24-aerial-wide','25-drive-in','26-driveway'].map(n=>`photos/house-${n}.jpg`);
 const $=s=>document.querySelector(s);
 function gal(el,list,label){
   el.innerHTML=`<div class="galw"><div class="gal" tabindex="0" aria-label="${label}">${list.map((u,i)=>`<img ${i<2?`src="${u}"`:`data-src="${u}"`} alt="${label} photo ${i+1}" decoding="async">`).join('')}</div><button class="gnav gprev" aria-label="Previous photo">‹</button><button class="gnav gnext" aria-label="Next photo">›</button><span class="gcount">1 / ${list.length}</span></div>`;
