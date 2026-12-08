@@ -343,7 +343,7 @@ footer{font-family:var(--serif);font-size:17px}
 <script>
 {
 const EV=g=>Array.from({length:{"ceremony": 10, "reception": 8, "haldi": 6, "outdoor": 12, "party": 5}[g]},(_,i)=>`photos/${g}-${String(i+1).padStart(2,'0')}.jpg`);
-const HOUSE=['01-front','02-aerial','03-aerial-back','04-backyard-pool','05-patio','06-living-room','07-kitchen','08-kitchen-bar','09-dining','10-dining-2','11-front-living','12-master-bedroom','13-master-bath','14-bedroom-2','15-bedroom-3','16-bunk-room','17-upstairs-living','18-loft-workspace','19-bathroom-2','20-powder-room','21-laundry','22-backyard-view','23-aerial-pond','24-aerial-wide','25-drive-in','26-driveway'].map(n=>`photos/house-${n}.jpg`);
+const HOUSE=['01-driveway','02-drive-in','03-front','04-aerial','05-aerial-back','06-aerial-pond','07-aerial-wide','08-living-room','09-front-living','10-kitchen','11-kitchen-bar','12-dining','13-dining-2','14-master-bedroom','15-master-bath','16-upstairs-living','17-loft-workspace','18-bedroom-2','19-bathroom-2','20-powder-room','21-bedroom-3','22-bunk-room','23-laundry','24-backyard-view','25-backyard-pool','26-patio'].map(n=>`photos/house-${n}.jpg`);
 const $=s=>document.querySelector(s);
 function gal(el,list,label){
   el.innerHTML=`<div class="galw"><div class="gal" tabindex="0" aria-label="${label}">${list.map((u,i)=>`<img ${i<2?`src="${u}"`:`data-src="${u}"`} alt="${label} photo ${i+1}" decoding="async">`).join('')}</div><button class="gnav gprev" aria-label="Previous photo">‹</button><button class="gnav gnext" aria-label="Next photo">›</button><span class="gcount">1 / ${list.length}</span></div>`;
