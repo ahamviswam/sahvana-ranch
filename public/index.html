@@ -1321,7 +1321,8 @@ function venueShareMsg(P,v){
   const facts=[P.maxGuests?`• House sleeps up to ${P.maxGuests} guests`:'',P.hallMax?`• Event hall for up to ${P.hallMax} guests`:''].filter(Boolean);
   const inc=String(v.included||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>'• '+x);
   const hinc=String(v.hallIncluded||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>'• '+x);
-  const links=LINKS.filter(([k])=>safeUrl((v.links||{})[k])).map(([k,l])=>`${k==='page'?'Photos & details':k==='airbnb'?'Detailed house photos (Airbnb)':k==='youtube'?'Video tour (YouTube)':l}: ${(v.links||{})[k]}`);
+  const hn=u=>String(u||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/+$/,'').toLowerCase();
+  const links=LINKS.filter(([k])=>safeUrl((v.links||{})[k])&&!(k==='website'&&hn(v.links.website)===hn(v.links.page))).map(([k,l])=>`${k==='page'?'Photos & details':k==='airbnb'?'Detailed house photos (Airbnb)':k==='youtube'?'Video tour (YouTube)':l}: ${(v.links||{})[k]}`);
   return[`Hi! Thank you for your interest in ${v.title||'Sahvana Ranch'}.`,v.tagline||'',
     facts.length?facts.join('\n'):'',inc.length?`The house includes:\n${inc.join('\n')}`:'',hinc.length?`The event hall includes:\n${hinc.join('\n')}`:'',
     links.length?`See photos, videos and more:\n${links.join('\n')}`:'',P.address?`Location: ${P.address}`:'',
