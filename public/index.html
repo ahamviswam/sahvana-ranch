@@ -1393,7 +1393,7 @@ function venue(){
   ${v.about?`<div class="vsec"><p>${esc(v.about)}</p></div>`:''}
   ${v.house||(v.housePhotos||[]).length?`<div class="vsec"><h3>The house</h3>${(v.housePhotos||[]).length?`<div class="vmos" data-valb="house">${(()=>{const h=v.housePhotos,c=h.find(x=>/-front\.jpg$/.test(x.name||''));return c?[c,...h.filter(x=>x!==c)]:h})().slice(0,5).map(f=>`<img src="${esc(fileUrl(f.id))}" alt="" loading="lazy">`).join('')}</div><button class="vall" data-valb="house">See all ${v.housePhotos.length} photos</button>`:''}${v.house?`<p>${esc(v.house)}</p>`:''}</div>`:''}
   ${v.hall||hinc.length?`<div class="vsec"><h3>The event hall</h3>${v.hall?`<p>${esc(v.hall)}</p>`:''}${hinc.length?`<h4 style="margin:10px 0 2px;font-size:15px">Included with the hall</h4><ul>${hinc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`:''}
-  ${(v.videos||[]).length?`<div class="vsec"><h3>Videos</h3><div class="vids">${v.videos.map(x=>`<figure style="margin:0"><video src="${esc(fileUrl(x.id))}#t=1" controls playsinline muted loop preload="metadata"></video><figcaption style="font-size:13.5px;color:var(--soft);margin-top:4px">${esc(String(x.name||'').replace(/\.(mp4|mov)$/i,''))}</figcaption></figure>`).join('')}</div></div>`:''}
+  ${(v.videos||[]).length?`<div class="vsec"><h3>Videos</h3><div class="vids">${v.videos.map(x=>`<figure style="margin:0"><video data-vsrc="${esc(fileUrl(x.id))}#t=1" controls playsinline muted loop preload="none" style="background:#e8e2d8;aspect-ratio:9/16;width:100%"></video><figcaption style="font-size:13.5px;color:var(--soft);margin-top:4px">${esc(String(x.name||'').replace(/\.(mp4|mov)$/i,''))}</figcaption></figure>`).join('')}</div></div>`:''}
   ${inc.length?`<div class="vsec"><h3>Included with the house</h3><ul>${inc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
   ${LINKS.some(([k])=>safeUrl(L[k]))?`<div class="vsec"><h3>Find us online</h3><div class="vlinks">${LINKS.filter(([k])=>safeUrl(L[k])).map(([k,l,c])=>`<a href="${esc(safeUrl(L[k]))}" target="_blank" rel="noopener" style="background:${c}">${l}</a>`).join('')}</div></div>`:''}
   ${!v.about&&!v.house&&!v.hall&&!inc.length?`<p class="note" style="margin-top:14px">Tap <b>Edit details &amp; photos</b> to add a short description, the house and hall details, what's included, and your Instagram, YouTube, website and Airbnb links.</p>`:''}
@@ -1713,5 +1713,9 @@ init();
 }
 </script>
 <script>document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.src||(im.dataset.retry|0)>=2)return;im.dataset.retry=(im.dataset.retry|0)+1;const u=im.src.replace(/([?&])r=\d+/,'').replace(/[?&]$/,'');setTimeout(()=>{im.src=u+(u.includes('?')?'&':'?')+'r='+Date.now()},1200*im.dataset.retry)},true);</script>
+<script>(()=>{let io;const hook=()=>{const vs=document.querySelectorAll('video[data-vsrc]');if(!vs.length)return;
+  if(!io)io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const v=e.target;v.preload='metadata';v.src=v.dataset.vsrc;v.removeAttribute('data-vsrc');io.unobserve(v)}}),{rootMargin:'300px'});
+  vs.forEach(v=>io.observe(v))};new MutationObserver(hook).observe(document.body,{childList:true,subtree:true});hook();
+  document.addEventListener('play',e=>{const v=e.target;if(v.tagName==='VIDEO'&&v.dataset.vsrc){v.src=v.dataset.vsrc;v.removeAttribute('data-vsrc');v.play().catch(()=>{})}},true)})();</script>
 </body>
 </html>
