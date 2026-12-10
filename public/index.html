@@ -1373,7 +1373,7 @@ function openValb(k){const {v}=venueProfile();const a=k==='house'?{t:'The house'
   let el=$('#valv');if(!el){el=document.createElement('div');el.id='valv';el.setAttribute('role','dialog');document.body.appendChild(el);
     el.addEventListener('click',e=>{if(e.target.closest('[data-vback]')){el.classList.remove('on');document.body.style.overflow='';return}
       const im=e.target.closest('img[data-j]');if(im){lbList=[...el.querySelectorAll('img[data-j]')].map(i=>i.src);lbI=+im.dataset.j;lbShow();$('#lb').classList.add('on')}})}
-  el.innerHTML=`<div class="ah"><button data-vback="1">‹ Back</button><span>Sahvana Ranch</span></div><h2>${esc(a.t)}</h2><p class="n">${a.l.length} photos</p><div class="ag">${a.l.map((f,j)=>`<img src="${esc(fileUrl(f.id))}" alt="" loading="${j<4?'eager':'lazy'}" data-j="${j}">`).join('')}</div>`;
+  el.innerHTML=`<div class="ah"><button data-vback="1">‹ Back</button><span>Sahvana Ranch</span></div><h2>${esc(a.t)}</h2><p class="n">${a.l.length} photos</p><div class="ag">${a.l.map((f,j)=>`<img src="${esc(fileUrl(f.id))}" alt="" loading="eager" fetchpriority="${j<6?'high':'low'}" data-j="${j}">`).join('')}</div>`;
   el.classList.add('on');el.scrollTop=0;document.body.style.overflow='hidden'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-valb]');if(b&&!b.closest('#valv'))openValb(b.dataset.valb)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#valv')?.classList.contains('on')&&!$('#lb').classList.contains('on')){$('#valv').classList.remove('on');document.body.style.overflow=''}});
@@ -1712,5 +1712,6 @@ route();
 init();
 }
 </script>
+<script>document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.src||(im.dataset.retry|0)>=2)return;im.dataset.retry=(im.dataset.retry|0)+1;const u=im.src.replace(/([?&])r=\d+/,'').replace(/[?&]$/,'');setTimeout(()=>{im.src=u+(u.includes('?')?'&':'?')+'r='+Date.now()},1200*im.dataset.retry)},true);</script>
 </body>
 </html>

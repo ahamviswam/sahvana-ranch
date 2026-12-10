@@ -454,7 +454,7 @@ const ALB=[{k:'house',t:'The house',l:HOUSE,c:0},{k:'ceremony',t:'Wedding ceremo
 $('#albums').innerHTML=ALB.map((a,i)=>i===0?'':`<button class="alb" data-al="${i}"><span class="ph"><img src="${a.l[a.c]}" alt="" loading="lazy" decoding="async"></span><b>${a.t.replace('&','&amp;')}</b><span class="n">${a.l.length} photos</span></button>`).join('');
 let AI=-1;
 function openAlb(i,push=true){AI=i;const a=ALB[i];$('#alT').textContent=a.t;$('#alN').textContent=`${a.l.length} photos · Sahvana Ranch`;
-  $('#alG').innerHTML=a.l.map((u,j)=>`<img src="${u}" alt="${a.t} photo ${j+1}" loading="${j<4?'eager':'lazy'}" decoding="async" data-j="${j}">`).join('');
+  $('#alG').innerHTML=a.l.map((u,j)=>`<img src="${u}" alt="${a.t} photo ${j+1}" loading="eager" fetchpriority="${j<6?'high':'low'}" decoding="async" data-j="${j}">`).join('');
   const ni=i===0||i===ALB.length-1?1:i+1;const n=ALB[ni];$('#alNextT').textContent=n.t;
   const v=$('#alv');v.classList.add('on');v.scrollTop=0;document.body.style.overflow='hidden';
   if(push)history.pushState({alb:i},'','#album-'+a.k)}
@@ -475,5 +475,6 @@ $('#hmos').innerHTML=(()=>{const c=HOUSE.find(u=>/-front\.jpg$/.test(u));return 
 $('#hmos').addEventListener('click',()=>openAlb(0));$('#hAll').addEventListener('click',()=>openAlb(0));
 }
 </script>
+<script>document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.src||(im.dataset.retry|0)>=2)return;im.dataset.retry=(im.dataset.retry|0)+1;const u=im.src.replace(/([?&])r=\d+/,'').replace(/[?&]$/,'');setTimeout(()=>{im.src=u+(u.includes('?')?'&':'?')+'r='+Date.now()},1200*im.dataset.retry)},true);</script>
 </body>
 </html>
