@@ -875,7 +875,7 @@ function drawForm(){
    <label class="field">Event guests${prop(d.propertyId)?.hallMax?` · up to ${esc(prop(d.propertyId).hallMax)}`:""}<input type="number" inputmode="decimal" min="0" id="f_hallGuests" value="${esc(d.hallGuests||'')}"></label></div>
    <datalist id="evList"><option value="Birthday party"><option value="Wedding"><option value="Wedding reception"><option value="Baby shower"><option value="Family reunion"><option value="Corporate event"></datalist>`:''}</div>
   <div class="sec s-ven" id="venSec"><h4><span class="dot" style="background:var(--hall)"></span>Vendors &amp; insurance</h4>
-   <div id="vends">${vendRows()}</div><div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="addVend">+ Add vendor</button><button class="btn small" id="vPasteOpen">Paste list from WhatsApp</button></div><div id="vPasteBox" style="display:none;margin-top:10px"><label class="field">Paste the guest's message<textarea id="vPaste" rows="6" placeholder="Decorator: Urvi Decor 972-555-0142&#10;Caterer - Bawarchi @bawarchi.dfw&#10;DJ: DJ Sai 469-555-0199"></textarea></label><button class="btn small pri" id="vPasteGo">Add these vendors</button> <span class="note" id="vPasteNote"></span></div><div id="vendSum">${vendSum()}</div></div>
+   <div id="vends">${vendRows()}</div><div id="vPasteBox" style="margin-top:10px"><label class="field">Paste the guest's message<textarea id="vPaste" rows="6" placeholder="Decorator: Urvi Decor 972-555-0142&#10;Caterer - Bawarchi @bawarchi.dfw&#10;DJ: DJ Sai 469-555-0199"></textarea></label><button class="btn pri" id="vPasteGo">Add these vendors</button> <span class="note" id="vPasteNote"></span></div><div id="vendSum">${vendSum()}</div></div>
   <div class="sec s-price"><h4><span class="dot" style="background:var(--hold)"></span>Price</h4><div class="grid3">
    <label class="field">House · per night ($)<input type="number" inputmode="decimal" min="0" id="f_rate" value="${esc(d.rate)}"></label>
    <label class="field">Cleaning fee ($)<input type="number" inputmode="decimal" min="0" id="f_cleaning" value="${esc(d.cleaning)}"></label>
@@ -1292,9 +1292,11 @@ function parseVendors(txt){const K=[[/decor|flor(al|ist)|backdrop/i,'Decorator']
     out.push({type:type||'Other',name:name||l,insured:false})}
   return out}
 function vendView(d){if(!d.hallOn&&!(d.vendors||[]).length)return'';const v=d.vendors||[];const n=v.filter(x=>x.insured).length;
-  return`<div class="sec s-ven"><h4><span class="dot" style="background:var(--hall)"></span>Vendors &amp; insurance${v.length?` · ${n} of ${v.length} insured`:''}</h4>
-  ${v.length?v.map(x=>`<div class="vr"><span>${esc(x.type||'Vendor')}</span><div>${esc(x.name||'—')} ${x.insured?'<b style="color:var(--paid)">✓ insured</b>':'<span class="note">waiting on insurance</span>'}</div></div>`).join(''):'<p class="note" style="margin:0 0 8px">No vendors saved yet.</p>'}
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn small" data-vupd="1">${v.length?'Update vendors':'Add vendor list'}</button>${v.length?'':`<button class="btn small" data-askven="${esc(d.id)}">Ask guest</button>`}</div></div>`}
+  return`<div class="sec s-ven" id="venView"><h4><span class="dot" style="background:var(--hall)"></span>Vendors &amp; insurance${v.length?` · ${n} of ${v.length} insured`:''}</h4>
+  ${v.map((x,i)=>`<label class="vr" style="cursor:pointer"><span>${esc(x.type||'Vendor')}</span><div>${esc(x.name||'—')}<br><span style="white-space:nowrap"><input type="checkbox" data-vins="${i}" ${x.insured?'checked':''}> <span class="note">${x.insured?'Insurance received':'Waiting on insurance'}</span></span></div></label>`).join('')}
+  <label class="field" style="margin-top:${v.length?10:0}px">${v.length?'Got more? Paste them here':'Paste the vendor list from WhatsApp'}<textarea id="vqPaste" rows="5" placeholder="Decorator: Urvi Decor 972-555-0142&#10;Caterer - Bawarchi @bawarchi.dfw&#10;DJ: DJ Sai 469-555-0199"></textarea></label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-vqadd="1">Add these vendors</button>${v.length?'<button class="btn small" data-vupd="1">Fix types / remove</button>':`<button class="btn small" data-askven="${esc(d.id)}">Ask guest</button>`}<span class="note" id="vqNote"></span></div></div>`}
+function saveDraftNow(){const b=JSON.parse(JSON.stringify(draft));for(const k of Object.keys(b))if(k[0]==='_')delete b[k];return save('bookings',b)}
 function vendRows(){const v=draft.vendors||[];return v.map((x,i)=>`<div class="vend" data-vi="${i}">
   <label class="field">Type<select data-vk="type">${VTYPES.map(o=>`<option ${o===x.type?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
   <label class="field">Name / phone / Instagram<input data-vk="name" value="${esc(x.name||'')}" placeholder="e.g. Urvi Decor · @urvi.decor"></label>
@@ -1490,7 +1492,7 @@ $('#view').addEventListener('click',e=>{
   if(t.dataset.tk){if(t.dataset.tk==='tours'){location.hash='tours';window.scrollTo(0,0);return}todayTab=t.dataset.tk;render();return}
   if(t.dataset.remind){openBooking(t.dataset.remind);if(draft){draft._bkind='reminder';delete draft._btext;refreshBMsg()}setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.dataset.askven){const id=t.dataset.askven;openBooking(id);if(draft&&templatesFor(draft).some(x=>x.id==='vendors')){draft._bkind='t:vendors';delete draft._btext;refreshBMsg()}setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
-  if(t.dataset.venadd){openBooking(t.dataset.venadd,null,null,null,true);setTimeout(()=>{$('#venSec')?.scrollIntoView({block:'start'});$('#vPasteOpen')?.click()},80);return}
+  if(t.dataset.venadd){openBooking(t.dataset.venadd);setTimeout(()=>{const el=$('#venView')||$('#venSec');el?.scrollIntoView({block:'start'});($('#vqPaste')||$('#vPaste'))?.focus()},80);return}
   if(t.dataset.venopen){openBooking(t.dataset.venopen);setTimeout(()=>$('#venSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.dataset.depref){const b=S.bookings.find(x=>x.id===t.dataset.depref);if(!b)return;if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Tap to confirm';return}save('bookings',{...b,depositRefunded:true}).then(()=>{toast('Deposit marked as refunded');render()}).catch(()=>{});return}
   if(t.dataset.tmsg){openBooking(t.dataset.tmsg);setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
@@ -1575,6 +1577,7 @@ $('#modal').addEventListener('change',e=>{
   if(imp&&e.target.id==='impFile'){const f=e.target.files&&e.target.files[0];if(f){const r=new FileReader();r.onload=()=>loadImport(String(r.result||''));r.readAsText(f)}return}
   if(imp&&e.target.id==='impProp'){imp.propertyId=e.target.value;return}
   if(draft&&e.target.id==='depRef'){draft.depositRefunded=e.target.checked;return}
+  if(draft&&e.target.dataset&&e.target.dataset.vins!=null&&!$('#venSec')){const v=draft.vendors[+e.target.dataset.vins];if(v){v.insured=e.target.checked;saveDraftNow().then(()=>{drawView();setTimeout(()=>$('#venView')?.scrollIntoView({block:'start'}),30)}).catch(()=>{})}return}
   if(draft&&e.target.dataset&&e.target.dataset.vk){const vr=e.target.closest('.vend');if(vr){const v=draft.vendors[+vr.dataset.vi];v[e.target.dataset.vk]=e.target.dataset.vk==='insured'?e.target.checked:e.target.value;$('#vendSum').innerHTML=vendSum()}return}
   if(draft&&e.target.id==='conUp'){const f=e.target.files&&e.target.files[0];if(!f||!assets)return;const msg=$('#conMsg');if(msg)msg.textContent='Uploading…';
     assets.upload(f).then(r=>{if(!draft)return;draft.contractFiles=draft.contractFiles||[];draft.contractFiles.push({id:r.id,name:f.name,date:TODAY});if(draft.contractStatus!=='signed'){draft.contractStatus='signed'}drawForm();$('#conSec')?.scrollIntoView({block:'nearest'});toast('Attached — tap Save to keep it')}).catch(()=>{if(msg)msg.textContent='Upload failed — try again (PDF under 20 MB)'});return}
@@ -1601,11 +1604,14 @@ $('#modal').addEventListener('click',async e=>{
     if(t.id==='qHold'){const q=qdraft,P=prop(q.propertyId)||defProp();const b={id:uid(),propertyId:P.id,guest:q.name,phone:q.phone?fmtPhone(q.phone,true):'',email:'',guests:P.maxGuests||'',source:'Direct',status:'inquiry',checkIn:q.checkIn,checkOut:q.checkOut,rate:+q.rate||0,cleaning:+q.cleaning||0,deposit:+q.deposit||0,otherFees:0,discount:+q.discount||0,taxPct:0,hallOn:q.hallDays.length>0,hallDays:[...q.hallDays],hallRate:+q.hallRate||0,hallEvent:q.event,hallGuests:0,payments:[],notes:'Quote sent '+fmtDY(TODAY),created:TODAY,contractStatus:'none'};
       qdraft=null;closeModal();try{await save('bookings',b);toast('Saved as on hold');openBooking(b.id)}catch(x){}return}
   }
-  if(draft&&t.dataset.vupd){drawForm();setTimeout(()=>{$('#venSec')?.scrollIntoView({block:'start'});if(!(draft.vendors||[]).length)$('#vPasteOpen')?.click()},60);return}
+  if(draft&&t.dataset.askven&&t.closest('#modal')){if(templatesFor(draft).some(x=>x.id==='vendors')){draft._bkind='t:vendors';delete draft._btext;refreshBMsg()}$('#bmsgSec')?.scrollIntoView({block:'start'});return}
+  if(draft&&t.dataset.vqadd){const l=parseVendors($('#vqPaste').value);if(!l.length){$('#vqNote').textContent='Couldn’t find vendors in that text. Try one vendor per line.';return}
+    draft.vendors=(draft.vendors||[]).concat(l);saveDraftNow().then(()=>{toast(`Saved ${l.length} vendor${l.length>1?'s':''}`);drawView();setTimeout(()=>$('#venView')?.scrollIntoView({block:'start'}),50)}).catch(()=>{});return}
+  if(draft&&t.dataset.vupd){drawForm();setTimeout(()=>$('#venSec')?.scrollIntoView({block:'start'}),60);return}
   if(draft&&t.id==='vPasteOpen'){const bx=$('#vPasteBox');bx.style.display=bx.style.display==='none'?'':'none';if(bx.style.display==='')$('#vPaste').focus();return}
   if(draft&&t.id==='vPasteGo'){const list=parseVendors($('#vPaste').value);if(!list.length){$('#vPasteNote').textContent='Couldn’t find any vendors in that text. Try one vendor per line.';return}
     draft.vendors=(draft.vendors||[]).concat(list);$('#vends').innerHTML=vendRows();$('#vendSum').innerHTML=vendSum();$('#vPaste').value='';$('#vPasteBox').style.display='none';
-    toast(`Added ${list.length} vendor${list.length>1?'s':''}. Check the types, then tap Save.`);return}
+    $('#saveB')?.click();return}
   if(draft&&t.id==='addVend'){draft.vendors=draft.vendors||[];draft.vendors.push({type:'Decorator',name:'',insured:false});$('#vends').innerHTML=vendRows();$('#vendSum').innerHTML=vendSum();$('#vends .vend:last-child input[data-vk=name]')?.focus();return}
   if(draft&&t.dataset.vrm2!=null){draft.vendors.splice(+t.dataset.vrm2,1);$('#vends').innerHTML=vendRows();$('#vendSum').innerHTML=vendSum();return}
   if(ndraft&&$('#n_text')){
