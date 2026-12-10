@@ -810,6 +810,7 @@ function drawView(){
    ${(d.payments||[]).length?`<div style="margin-top:8px">${d.payments.map(p=>`<div class="vr"><span>${esc(fmtD(p.date))} · ${esc(p.method||'')}</span><div>${money(+p.amount||0)}</div></div>`).join('')}</div>`:''}</div>`}
   ${blk?'':guestMsgSection(d)}
   ${!blk&&((d.contractFiles||[]).length||safeUrl(d.contractLink))?`<div class="sec s-con"><h4>Contract</h4>${(d.contractFiles||[]).map(f=>`<div class="file"><span class="dot" style="background:var(--paid)"></span><a href="/files/${encodeURIComponent(f.id)}" target="_blank" rel="noopener">${esc(f.name||'Contract')}</a></div>`).join('')}${safeUrl(d.contractLink)?`<a href="${esc(safeUrl(d.contractLink))}" target="_blank" rel="noopener">Open in SignWell ↗</a>`:''}</div>`:''}
+  ${blk?'':vendView(d)}
   ${d.notes?`<div class="sec s-note"><h4>Notes</h4><div style="white-space:pre-wrap">${esc(d.notes)}</div></div>`:''}
   <div id="msgOut"></div>
   <div class="foot"><div>${blk?'':`<button class="btn c" style="background:var(--paid)" id="vPay">+ Payment</button><button class="btn" id="msg">Message</button>`}<button class="btn pri" id="vEdit">Edit</button></div></div>`;
@@ -874,7 +875,7 @@ function drawForm(){
    <label class="field">Event guests${prop(d.propertyId)?.hallMax?` · up to ${esc(prop(d.propertyId).hallMax)}`:""}<input type="number" inputmode="decimal" min="0" id="f_hallGuests" value="${esc(d.hallGuests||'')}"></label></div>
    <datalist id="evList"><option value="Birthday party"><option value="Wedding"><option value="Wedding reception"><option value="Baby shower"><option value="Family reunion"><option value="Corporate event"></datalist>`:''}</div>
   <div class="sec s-ven" id="venSec"><h4><span class="dot" style="background:var(--hall)"></span>Vendors &amp; insurance</h4>
-   <div id="vends">${vendRows()}</div><button class="btn small" id="addVend">+ Add vendor</button><div id="vendSum">${vendSum()}</div></div>
+   <div id="vends">${vendRows()}</div><div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="addVend">+ Add vendor</button><button class="btn small" id="vPasteOpen">Paste list from WhatsApp</button></div><div id="vPasteBox" style="display:none;margin-top:10px"><label class="field">Paste the guest's message<textarea id="vPaste" rows="6" placeholder="Decorator: Urvi Decor 972-555-0142&#10;Caterer - Bawarchi @bawarchi.dfw&#10;DJ: DJ Sai 469-555-0199"></textarea></label><button class="btn small pri" id="vPasteGo">Add these vendors</button> <span class="note" id="vPasteNote"></span></div><div id="vendSum">${vendSum()}</div></div>
   <div class="sec s-price"><h4><span class="dot" style="background:var(--hold)"></span>Price</h4><div class="grid3">
    <label class="field">House · per night ($)<input type="number" inputmode="decimal" min="0" id="f_rate" value="${esc(d.rate)}"></label>
    <label class="field">Cleaning fee ($)<input type="number" inputmode="decimal" min="0" id="f_cleaning" value="${esc(d.cleaning)}"></label>
@@ -1249,7 +1250,7 @@ function todoItems(){
     if(c.dep>0&&!b.depositRefunded&&c.paid>0&&b.checkOut<=TODAY&&b.checkOut>=addDays(TODAY,-45))
       out.push({k:'dep',d:b.checkOut,c:'var(--hold)',t:`Refund ${money(c.dep)} deposit to ${b.guest||'guest'}`,s:`Checked out ${fmtD(b.checkOut)}`,btn:`<button class="btn small" data-depref="${esc(b.id)}">Mark refunded</button>`});
     if(b.hallOn&&(b.hallDays||[]).length&&b.checkIn>=TODAY&&b.checkIn<=addDays(TODAY,21)){const v=b.vendors||[];
-      if(!v.length)out.push({k:'ven',d:b.checkIn,c:'var(--hall)',t:`Ask ${firstName(b.guest)} for the vendor list`,s:`Hall ${hallTxt(b)} · no vendors recorded yet`,btn:`<button class="btn small" data-askven="${esc(b.id)}">Ask</button>`});
+      if(!v.length)out.push({k:'ven',d:b.checkIn,c:'var(--hall)',t:`Ask ${firstName(b.guest)} for the vendor list`,s:`Hall ${hallTxt(b)} · no vendors recorded yet`,btn:`<button class="btn small" data-askven="${esc(b.id)}">Ask</button> <button class="btn small" data-venadd="${esc(b.id)}">Add list</button>`});
       else{const n=v.filter(x=>!x.insured).length;if(n)out.push({k:'ven',d:b.checkIn,c:'var(--hall)',t:`${n} vendor${n>1?'s':''} without insurance · ${b.guest||'Guest'}`,s:`Hall ${hallTxt(b)}`,btn:`<button class="btn small" data-venopen="${esc(b.id)}">Check</button>`})}}
   }
   const cl=cleanings(TODAY,addDays(TODAY,1));
@@ -1279,6 +1280,21 @@ function cleaning(){const P=defProp();const list=cleanings(TODAY,addDays(TODAY,6
   ${list.length?`<div class="clist">${list.map(x=>{const h=x.date!==last?`<h4>${esc(x.date===TODAY?'Today':x.date===addDays(TODAY,1)?'Tomorrow':fmtWD(x.date))}</h4>`:'';last=x.date;
     return h+`<div class="crow ${x.same?'same':''}" data-id="${esc(x.id)}" role="button" tabindex="0"><span class="ct">${esc(x.time)}</span><div><b>${esc(x.where)}</b><small>After ${esc(x.who)}${x.same?` · ${esc(x.next||'next guest')} arrives same day`:''}</small></div>${x.same?'<span class="tag" style="background:var(--owe)">Same day</span>':''}</div>`}).join('')}</div>`
    :`<div class="tempty">No cleanings in the next 60 days.</div>`}`}
+function parseVendors(txt){const K=[[/decor|flor(al|ist)|backdrop/i,'Decorator'],[/cater|food|chef|kitchen|dessert|cake|sweets|chaat/i,'Caterer'],[/photo|video|camera|drone|film/i,'Photographer / videographer'],[/\bdj\b|music|sound|band|dhol/i,'DJ'],[/bar(tender)?\b|liquor|drinks|bartending/i,'Bartender'],[/make ?up|\bmua\b|hair/i,'Makeup artist'],[/mehe?n?di|henna/i,'Mehendi artist'],[/priest|pandit|pujari|purohit|officiant/i,'Priest'],[/rental|tent|chair|table|linen|lighting|generator/i,'Rentals']];
+  const out=[];let pend=null;
+  for(let raw of String(txt||'').split(/\r?\n/)){let l=raw.replace(/^[\s•*\-–—·>\d.)]+/,'').replace(/[*_~]/g,'').trim();if(!l){continue}
+    if(/^(hi|hello|hey|thanks|thank you|here (is|are)|please|ok|okay)\b/i.test(l)&&!/\d{3}|@/.test(l))continue;
+    let type=null;for(const [re,t] of K)if(re.test(l)){type=t;break}
+    let name=l.replace(/^[A-Za-z /&]{2,40}?\s*[:\-–—=]\s*/,m=>K.some(([re])=>re.test(m))?'':m).trim();
+    if(type&&!name){pend=type;continue}
+    if(!type&&pend){type=pend}pend=null;
+    if(!type&&!/\d{3}|@|\.com/i.test(l))continue;
+    out.push({type:type||'Other',name:name||l,insured:false})}
+  return out}
+function vendView(d){if(!d.hallOn&&!(d.vendors||[]).length)return'';const v=d.vendors||[];const n=v.filter(x=>x.insured).length;
+  return`<div class="sec s-ven"><h4><span class="dot" style="background:var(--hall)"></span>Vendors &amp; insurance${v.length?` · ${n} of ${v.length} insured`:''}</h4>
+  ${v.length?v.map(x=>`<div class="vr"><span>${esc(x.type||'Vendor')}</span><div>${esc(x.name||'—')} ${x.insured?'<b style="color:var(--paid)">✓ insured</b>':'<span class="note">waiting on insurance</span>'}</div></div>`).join(''):'<p class="note" style="margin:0 0 8px">No vendors saved yet.</p>'}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn small" data-vupd="1">${v.length?'Update vendors':'Add vendor list'}</button>${v.length?'':`<button class="btn small" data-askven="${esc(d.id)}">Ask guest</button>`}</div></div>`}
 function vendRows(){const v=draft.vendors||[];return v.map((x,i)=>`<div class="vend" data-vi="${i}">
   <label class="field">Type<select data-vk="type">${VTYPES.map(o=>`<option ${o===x.type?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
   <label class="field">Name / phone / Instagram<input data-vk="name" value="${esc(x.name||'')}" placeholder="e.g. Urvi Decor · @urvi.decor"></label>
@@ -1474,6 +1490,7 @@ $('#view').addEventListener('click',e=>{
   if(t.dataset.tk){if(t.dataset.tk==='tours'){location.hash='tours';window.scrollTo(0,0);return}todayTab=t.dataset.tk;render();return}
   if(t.dataset.remind){openBooking(t.dataset.remind);if(draft){draft._bkind='reminder';delete draft._btext;refreshBMsg()}setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.dataset.askven){const id=t.dataset.askven;openBooking(id);if(draft&&templatesFor(draft).some(x=>x.id==='vendors')){draft._bkind='t:vendors';delete draft._btext;refreshBMsg()}setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
+  if(t.dataset.venadd){openBooking(t.dataset.venadd,null,null,null,true);setTimeout(()=>{$('#venSec')?.scrollIntoView({block:'start'});$('#vPasteOpen')?.click()},80);return}
   if(t.dataset.venopen){openBooking(t.dataset.venopen);setTimeout(()=>$('#venSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.dataset.depref){const b=S.bookings.find(x=>x.id===t.dataset.depref);if(!b)return;if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Tap to confirm';return}save('bookings',{...b,depositRefunded:true}).then(()=>{toast('Deposit marked as refunded');render()}).catch(()=>{});return}
   if(t.dataset.tmsg){openBooking(t.dataset.tmsg);setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
@@ -1584,6 +1601,11 @@ $('#modal').addEventListener('click',async e=>{
     if(t.id==='qHold'){const q=qdraft,P=prop(q.propertyId)||defProp();const b={id:uid(),propertyId:P.id,guest:q.name,phone:q.phone?fmtPhone(q.phone,true):'',email:'',guests:P.maxGuests||'',source:'Direct',status:'inquiry',checkIn:q.checkIn,checkOut:q.checkOut,rate:+q.rate||0,cleaning:+q.cleaning||0,deposit:+q.deposit||0,otherFees:0,discount:+q.discount||0,taxPct:0,hallOn:q.hallDays.length>0,hallDays:[...q.hallDays],hallRate:+q.hallRate||0,hallEvent:q.event,hallGuests:0,payments:[],notes:'Quote sent '+fmtDY(TODAY),created:TODAY,contractStatus:'none'};
       qdraft=null;closeModal();try{await save('bookings',b);toast('Saved as on hold');openBooking(b.id)}catch(x){}return}
   }
+  if(draft&&t.dataset.vupd){drawForm();setTimeout(()=>{$('#venSec')?.scrollIntoView({block:'start'});if(!(draft.vendors||[]).length)$('#vPasteOpen')?.click()},60);return}
+  if(draft&&t.id==='vPasteOpen'){const bx=$('#vPasteBox');bx.style.display=bx.style.display==='none'?'':'none';if(bx.style.display==='')$('#vPaste').focus();return}
+  if(draft&&t.id==='vPasteGo'){const list=parseVendors($('#vPaste').value);if(!list.length){$('#vPasteNote').textContent='Couldn’t find any vendors in that text. Try one vendor per line.';return}
+    draft.vendors=(draft.vendors||[]).concat(list);$('#vends').innerHTML=vendRows();$('#vendSum').innerHTML=vendSum();$('#vPaste').value='';$('#vPasteBox').style.display='none';
+    toast(`Added ${list.length} vendor${list.length>1?'s':''}. Check the types, then tap Save.`);return}
   if(draft&&t.id==='addVend'){draft.vendors=draft.vendors||[];draft.vendors.push({type:'Decorator',name:'',insured:false});$('#vends').innerHTML=vendRows();$('#vendSum').innerHTML=vendSum();$('#vends .vend:last-child input[data-vk=name]')?.focus();return}
   if(draft&&t.dataset.vrm2!=null){draft.vendors.splice(+t.dataset.vrm2,1);$('#vends').innerHTML=vendRows();$('#vendSum').innerHTML=vendSum();return}
   if(ndraft&&$('#n_text')){
