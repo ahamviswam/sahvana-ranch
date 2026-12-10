@@ -1656,6 +1656,7 @@ $('#modal').addEventListener('click',async e=>{
       if(!String(draft.guest).trim()&&draft.status!=='blocked'){toast('Add the guest’s name');$('#f_guest')?.focus();return}
       draft.payments=(draft.payments||[]).filter(p=>+p.amount>0).map(p=>({date:p.date||TODAY,amount:+p.amount,method:p.method||'Other'}));
       for(const k of['rate','cleaning','otherFees','discount','taxPct','deposit','guests','hallRate','hallGuests'])draft[k]=+draft[k]||0;
+      {const pv=$('#vPaste');if(pv&&pv.value.trim()){const l=parseVendors(pv.value);if(l.length)draft.vendors=(draft.vendors||[]).concat(l)}}
       delete draft._bkind;delete draft._btext;
       if(draft.hallOn&&!(draft.hallDays||[]).length){toast('Pick the event hall day(s)');return}
       if(!draft.hallOn)draft.hallDays=[];draft.hallDays=[...new Set(draft.hallDays)].sort();
