@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /photos/
+Disallow: /videos/
+
+User-agent: Googlebot-Image
+Disallow: /
