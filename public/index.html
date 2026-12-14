@@ -447,6 +447,7 @@ header.band h1{font-size:15px!important;letter-spacing:.32em!important;text-tran
     <a href="#bookings" data-v="bookings">Bookings</a>
     <a href="#payments" data-v="payments">Payments</a>
     <a href="#venue" data-v="venue">Venue</a>
+    <a href="#messages" data-v="messages">Messages</a>
     <a href="#properties" data-v="properties">Properties</a>
   </nav>
 </div></header>
@@ -821,7 +822,7 @@ function openSheet(kind){
   const B=(id,col,t,sub)=>`<button class="srow" data-sheet="${id}"><span class="dot" style="background:${col}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[id]||''}</svg></span><span><b>${t}</b><small>${sub}</small></span><span class="chev">›</span></button>`;
   $('#modal').style.setProperty('--mc','var(--ink)');
   $('#modal').innerHTML=`<div class="vh"><h2>${kind==='more'?'Menu':'Add'}</h2><button class="x" id="cancel" aria-label="Close">✕</button></div><div class="sheet list">${kind==='more'
-    ?B('venue','#c2416b','Venue &amp; share','Photos, details and links for guests')+B('properties','var(--block)','Properties, prices &amp; cleaning','Rates, deposit, cleaning schedule')+B('import','#e0565b','Import from Airbnb','Bring in Airbnb reservations')
+    ?B('venue','#c2416b','Venue &amp; share','Photos, details and links for guests')+B('messages','var(--paid)','Message templates','Copy any message to text a guest')+B('properties','var(--block)','Properties, prices &amp; cleaning','Rates, deposit, cleaning schedule')+B('import','#e0565b','Import from Airbnb','Bring in Airbnb reservations')
     +B('backup','#1f8a83','Backup &amp; log out','Download or restore a backup')
     :B('book','var(--book)','New booking','Guest, dates, hall, price')+B('tour','var(--tour)','Schedule tour','Date, time, visitor')+B('pay','var(--paid)','Record payment','See who still owes')+B('block','var(--block)','Block dates','Grey out days on the calendar')+B('quote','#9a7638','Price quote','Work out a price and send it')+B('note','#b8860b','New note','To-dos, contacts, ideas')}</div>`;
   $('#ov').classList.add('on');
@@ -1377,6 +1378,27 @@ function openValb(k){const {v}=venueProfile();const a=k==='house'?{t:'The house'
   el.classList.add('on');el.scrollTop=0;document.body.style.overflow='hidden'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-valb]');if(b&&!b.closest('#valv'))openValb(b.dataset.valb)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#valv')?.classList.contains('on')&&!$('#lb').classList.contains('on')){$('#valv').classList.remove('on');document.body.style.overflow=''}});
+let MT={name:'',ci:'',co:''};
+function mtFill(text){const v={name:MT.name.trim().split(/\s+/)[0]||'there',fullname:MT.name.trim()||'there',checkin:MT.ci?fmtWD(MT.ci):'{checkin}',checkout:MT.co?fmtWD(MT.co):'{checkout}'};
+  return String(text||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m)}
+function messages(){const P=S.properties[0]||{};const T=Array.isArray(P.templates)&&P.templates.length?P.templates:DEFAULT_TEMPLATES;
+  return`<div class="bar" style="flex-wrap:wrap;gap:10px"><p class="note" style="margin:0;flex:1 1 260px">For guests who aren't booked yet. Type their name (and dates if you like), then copy or send any message.</p></div>
+  <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 16px">
+    <label class="field">Guest name<input id="mt_name" value="${esc(MT.name)}" placeholder="e.g. Priya"></label>
+    <label class="field">Check-in (optional)<input type="date" id="mt_ci" value="${esc(MT.ci)}"></label>
+    <label class="field">Check-out (optional)<input type="date" id="mt_co" value="${esc(MT.co)}"></label>
+  </div>
+  ${T.map((t,i)=>`<div class="card" style="margin-bottom:12px"><b style="font-size:16px">${esc(t.label||'Message')}</b>
+    <textarea class="mt_txt" data-mi="${i}" rows="${Math.min(18,Math.max(5,String(t.text||'').split('\n').length+3))}" style="width:100%;margin:8px 0;font:inherit;font-size:14.5px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit">${esc(mtFill(t.text))}</textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small pri" data-mcopy="${i}">Copy</button><button class="btn small" data-mwa="${i}">WhatsApp</button><button class="btn small" data-msms="${i}">Text</button></div></div>`).join('')}`}
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='mt_name'||id==='mt_ci'||id==='mt_co'){MT[{mt_name:'name',mt_ci:'ci',mt_co:'co'}[id]]=e.target.value;
+  const P=S.properties[0]||{};const T=Array.isArray(P.templates)&&P.templates.length?P.templates:DEFAULT_TEMPLATES;
+  document.querySelectorAll('.mt_txt').forEach(x=>{x.value=mtFill(T[+x.dataset.mi].text)})}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mcopy],[data-mwa],[data-msms]');if(!b)return;
+  const i=b.dataset.mcopy??b.dataset.mwa??b.dataset.msms;const txt=document.querySelector(`.mt_txt[data-mi="${i}"]`)?.value||'';
+  if(b.dataset.mcopy!=null){copy(txt);return}
+  if(b.dataset.mwa!=null){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return}
+  location.href='sms:?&body='+encodeURIComponent(txt)});
 function venue(){
   const {P,v}=venueProfile();if(!P.id)return`<div class="empty">Add your property first (Properties tab).</div>`;
   const ph=v.photos||[];const L=v.links||{};
@@ -1449,7 +1471,7 @@ function drawVenueEdit(){const v=vdraft;const P=prop(v.pid)||{};
   <div class="foot"><div><button class="btn" id="cancel2">Close</button><button class="btn pri" id="vSave">Save</button></div></div>`}
 
 /* ---------- render ---------- */
-const VIEWS={today,venue,cleaning:properties,calendar,bookings,tours,payments,notes:today,guests:bookings,properties};
+const VIEWS={today,venue,messages,cleaning:properties,calendar,bookings,tours,payments,notes:today,guests:bookings,properties};
 function render(){
   banner();kpis();
   for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.dataset.v===view);
