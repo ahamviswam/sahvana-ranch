@@ -1399,6 +1399,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mcopy],[da
   if(b.dataset.mcopy!=null){copy(txt);return}
   if(b.dataset.mwa!=null){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return}
   location.href='sms:?&body='+encodeURIComponent(txt)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pgs]');if(!b)return;const {v}=venueProfile();const url=(v.links||{}).page;if(!url)return;
+  const msg=pageOnlyMsg(v);if(b.dataset.pgs==='copy'){copy(url);return}if(b.dataset.pgs==='open'){window.open(url,'_blank','noopener');return}
+  if(b.dataset.pgs==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');return}
+  location.href='sms:?&body='+encodeURIComponent(msg)});
 function venue(){
   const {P,v}=venueProfile();if(!P.id)return`<div class="empty">Add your property first (Properties tab).</div>`;
   const ph=v.photos||[];const L=v.links||{};
@@ -1408,6 +1412,8 @@ function venue(){
   const text=vshare.text??(mode==='page'?pageOnlyMsg(v):venueShareMsg(P,v));const ml=msgLinks(vshare.phone,text);
   const pub=(hasPage?`<div class="pills" style="margin:0 0 12px"><button class="pill ${mode==='page'?'on':''}" data-vmode="page">Photo page only</button><button class="pill ${mode==='full'?'on':''}" data-vmode="full">Full details + all links</button></div>`:'')+`<p class="note" style="margin:0 0 10px">Public page anyone can open: <a href="/venue" target="_blank" rel="noopener">${esc(location.origin)}/venue</a> <button class="btn small" id="vsCopyLink" style="min-height:30px">Copy link</button></p>`;
   return`<div class="bar" style="margin-top:6px"><h2 style="margin:0;font-size:24px">${esc(v.title||'Sahvana Ranch')}</h2><button class="btn small" id="venueEdit">Edit details &amp; photos</button></div>
+  ${hasPage?`<div class="card" style="margin:4px 0 16px;border-left:4px solid var(--gold)"><b style="font-size:16px">Share photo page</b><div class="note" style="margin:2px 0 10px;word-break:break-all">${esc(L.page)}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small pri" data-pgs="wa">WhatsApp</button><button class="btn small" data-pgs="sms">Text</button><button class="btn small" data-pgs="copy">Copy link</button><button class="btn small" data-pgs="open">Open</button></div></div>`:''}
   ${ph.length?valbsHtml(ph)
    :`<div class="tempty">No photos yet. Tap <b>Edit details &amp; photos</b> to add your best shots of the house, the hall and past events.</div>`}
   ${v.tagline?`<p style="font-size:18px;margin:14px 0 0;font-weight:600">${esc(v.tagline)}</p>`:''}
