@@ -1217,7 +1217,7 @@ function today(){
   const cnt=k=>G.find(x=>x.k===k).list.length;
   const bits=[cnt('out')?`${cnt('out')} checking out`:'',cnt('stay')?`${cnt('stay')} staying now`:'',(()=>{const n=G.find(x=>x.k==='up').list.filter(b=>b.checkIn<=addDays(TODAY,7)).length;return n?`${n} arriving this week`:''})(),cnt('tours')?`${cnt('tours')} tour${cnt('tours')==1?'':'s'} coming up`:''].filter(Boolean);
   const {v}=venueProfile();const cover=(v.photos||[])[0];
-  return`${propChips()}${cover?`<div class="hero"><img src="${esc(fileUrl(cover.id))}" alt=""></div>`:''}
+  return`${propChips()}${cover?`<div class="hero"><img src="${esc(thumbUrl(cover))}" alt=""></div>`:''}
   <div class="hello"><h2>${hi}!</h2><p>${bits.length?esc(bits.join(' · ')):'Nothing happening this week — a good time to plan.'}</p></div>
   <div class="ttiles">${G.filter(x=>x.k!=='hold'||x.list.length).map(x=>{const f=x.list[0];const col={out:'var(--book)',stay:'var(--paid)',up:'var(--hall)',tours:'var(--tour)',hold:'var(--hold)'}[x.k];
     const hint=!f?'Nothing right now':x.k==='tours'?`${f.name||'Visitor'} · ${fmtD(f.date)} ${fmtT(f.time)}`:x.k==='out'?`${f.guest||'Guest'} · ${dayWord(f.checkOut)}`:x.k==='stay'?`${f.guest||'Guest'} · out ${dayWord(f.checkOut)}`:`${f.guest||'Guest'} · ${fmtD(f.checkIn)}`;
@@ -1348,6 +1348,7 @@ function venueShareMsg(P,v){
     'Let me know your dates and I can check availability!\n— Sahvana Ranch'].filter(Boolean).join('\n\n')}
 let vshare={phone:'',text:null,mode:'page'};
 function pageOnlyMsg(v){const u=safeUrl((v.links||{}).page);return u?`Hi! Here are photos, videos and details of ${v.title||'Sahvana Ranch'} in Gunter, TX:\n${u}\n\nYou can check available dates there too. Happy to answer any questions!`:''}
+const thumbUrl=f=>fileUrl((f&&f.t)||f.id);
 function galHtml(list,style){const n=list.length;return`<div class="galw"${style?` style="${style}"`:''}><div class="gal ${n===1?'one':''}">${list.map(f=>`<img src="${esc(fileUrl(f.id))}" alt="" loading="lazy">`).join('')}</div>${n>1?`<button class="gnav gprev" aria-label="Previous photo">‹</button><button class="gnav gnext" aria-label="Next photo">›</button><span class="gcount">1 / ${n}</span>`:''}</div>`}
 function galStep(g,dir){const imgs=[...g.querySelectorAll('img')];if(!imgs.length)return;const x=g.scrollLeft,gl=g.getBoundingClientRect().left;
   let i=imgs.findIndex(im=>im.getBoundingClientRect().left-gl>=-4);if(i<0)i=imgs.length-1;
@@ -1369,12 +1370,12 @@ function closeLb(){$('#lb').classList.remove('on');$('#lbi').src=''}
 const VALB=[['ceremony','Wedding ceremonies'],['reception','Receptions'],['haldi','Haldi & mehendi'],['outdoor','Outdoor celebrations'],['party','Birthdays, showers & parties']];
 function valbGroups(ph){const g=VALB.map(([k,t])=>({k,t,l:ph.filter(f=>String(f.name||'').toLowerCase().startsWith(k))})).filter(a=>a.l.length);
   const used=new Set(g.flatMap(a=>a.l));const rest=ph.filter(f=>!used.has(f));if(rest.length)g.push({k:'more',t:'More photos',l:rest});return g}
-function valbsHtml(ph){return`<div class="valbs">${valbGroups(ph).map(a=>`<button class="valb" data-valb="${a.k}"><span class="ph"><img src="${esc(fileUrl(a.l[0].id))}" alt="" loading="lazy"></span><b>${esc(a.t)}</b><span class="n">${a.l.length} photo${a.l.length==1?'':'s'}</span></button>`).join('')}</div>`}
+function valbsHtml(ph){return`<div class="valbs">${valbGroups(ph).map(a=>`<button class="valb" data-valb="${a.k}"><span class="ph"><img src="${esc(thumbUrl(a.l[0]))}" alt="" loading="lazy"></span><b>${esc(a.t)}</b><span class="n">${a.l.length} photo${a.l.length==1?'':'s'}</span></button>`).join('')}</div>`}
 function openValb(k){const {v}=venueProfile();const a=k==='house'?{t:'The house',l:v.housePhotos||[]}:valbGroups(v.photos||[]).find(x=>x.k===k);if(!a)return;
   let el=$('#valv');if(!el){el=document.createElement('div');el.id='valv';el.setAttribute('role','dialog');document.body.appendChild(el);
     el.addEventListener('click',e=>{if(e.target.closest('[data-vback]')){el.classList.remove('on');document.body.style.overflow='';return}
-      const im=e.target.closest('img[data-j]');if(im){lbList=[...el.querySelectorAll('img[data-j]')].map(i=>i.src);lbI=+im.dataset.j;lbShow();$('#lb').classList.add('on')}})}
-  el.innerHTML=`<div class="ah"><button data-vback="1">‹ Back</button><span>Sahvana Ranch</span></div><h2>${esc(a.t)}</h2><p class="n">${a.l.length} photos</p><div class="ag">${a.l.map((f,j)=>`<img src="${esc(fileUrl(f.id))}" alt="" loading="eager" fetchpriority="${j<6?'high':'low'}" data-j="${j}">`).join('')}</div>`;
+      const im=e.target.closest('img[data-j]');if(im){lbList=[...el.querySelectorAll('img[data-j]')].map(i=>i.dataset.full||i.src);lbI=+im.dataset.j;lbShow();$('#lb').classList.add('on')}})}
+  el.innerHTML=`<div class="ah"><button data-vback="1">‹ Back</button><span>Sahvana Ranch</span></div><h2>${esc(a.t)}</h2><p class="n">${a.l.length} photos</p><div class="ag">${a.l.map((f,j)=>`<img src="${esc(thumbUrl(f))}" data-full="${esc(fileUrl(f.id))}" alt="" loading="${j<9?'eager':'lazy'}" data-j="${j}">`).join('')}</div>`;
   el.classList.add('on');el.scrollTop=0;document.body.style.overflow='hidden'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-valb]');if(b&&!b.closest('#valv'))openValb(b.dataset.valb)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#valv')?.classList.contains('on')&&!$('#lb').classList.contains('on')){$('#valv').classList.remove('on');document.body.style.overflow=''}});
@@ -1416,7 +1417,7 @@ function venue(){
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small pri" data-pgs="wa">WhatsApp</button><button class="btn small" data-pgs="sms">Text</button><button class="btn small" data-pgs="copy">Copy link</button><button class="btn small" data-pgs="open">Open</button><button class="btn small" data-pgs="full">Copy full details</button></div></div>`:''}
   ${ph.length?valbsHtml(ph)
    :`<div class="tempty">No photos yet. Tap <b>Edit details &amp; photos</b> to add your best shots of the house, the hall and past events.</div>`}
-  ${(v.housePhotos||[]).length?`<div class="vsec"><h3>The house</h3><div class="vmos" data-valb="house">${(()=>{const h=v.housePhotos,c=h.find(x=>/-front\.jpg$/.test(x.name||''));return c?[c,...h.filter(x=>x!==c)]:h})().slice(0,5).map(f=>`<img src="${esc(fileUrl(f.id))}" alt="" loading="lazy">`).join('')}</div><button class="vall" data-valb="house">See all ${v.housePhotos.length} photos</button></div>`:''}
+  ${(v.housePhotos||[]).length?`<div class="vsec"><h3>The house</h3><div class="vmos" data-valb="house">${(()=>{const h=v.housePhotos,c=h.find(x=>/-front\.jpg$/.test(x.name||''));return c?[c,...h.filter(x=>x!==c)]:h})().slice(0,5).map(f=>`<img src="${esc(thumbUrl(f))}" alt="" loading="lazy">`).join('')}</div><button class="vall" data-valb="house">See all ${v.housePhotos.length} photos</button></div>`:''}
   ${(v.videos||[]).length?`<div class="vsec"><h3>Videos</h3><div class="vids">${v.videos.map(x=>`<figure style="margin:0"><video data-vsrc="${esc(fileUrl(x.id))}#t=1" controls playsinline muted loop preload="none" style="background:#e8e2d8;aspect-ratio:9/16;width:100%"></video><figcaption style="font-size:13.5px;color:var(--soft);margin-top:4px">${esc(String(x.name||'').replace(/\.(mp4|mov)$/i,''))}</figcaption></figure>`).join('')}</div></div>`:''}`;
 }
 function vsRefreshBtns(){const t=$('#vs_text');if(!t)return;const ml=msgLinks(vshare.phone,t.value);const box=$('#vsBtns');if(!box)return;
@@ -1437,16 +1438,16 @@ function drawVenueEdit(){const v=vdraft;const P=prop(v.pid)||{};
   $('#modal').innerHTML=`<div class="vh"><h2>Venue details</h2><button class="x" id="cancel" aria-label="Close">✕</button></div>
   <p class="note" style="margin:0">This is what you share with guests. Write it the way you'd describe Sahvana Ranch to someone.</p>
   <div class="sec s-hall"><h4>Photos</h4>
-   <div class="phgrid">${v.photos.map((f,i)=>`<div><img src="${esc(fileUrl(f.id))}" alt="">${i===0?'<span class="cov">Cover</span>':`<button data-vcov="${i}" style="left:4px;right:auto;top:auto;bottom:4px">Cover</button>`}<button data-vrm="${i}">✕</button></div>`).join('')}</div>
+   <div class="phgrid">${v.photos.map((f,i)=>`<div><img src="${esc(thumbUrl(f))}" loading="lazy" alt="">${i===0?'<span class="cov">Cover</span>':`<button data-vcov="${i}" style="left:4px;right:auto;top:auto;bottom:4px">Cover</button>`}<button data-vrm="${i}">✕</button></div>`).join('')}</div>
    ${assets?`<label class="upl" style="background:#c2416b">+ Add photos<input type="file" id="vPhotos" accept="image/*" multiple></label> <span class="note" id="vMsg"></span>`:'<p class="note">Adding photos works when this page is open while signed in.</p>'}
    <p class="note" style="margin:6px 0 0">The first photo is the cover. Photos are resized automatically so they load fast.</p></div>
   <div class="sec s-stay"><h4>House photos</h4>
    <p class="note" style="margin:0 0 8px">Shown in their own gallery under “The house”.</p>
-   <div class="phgrid">${(v.housePhotos||[]).map((f,i)=>`<div><img src="${esc(fileUrl(f.id))}" alt="">${i>0?`<button data-hfirst="${i}" style="left:4px;right:auto;top:auto;bottom:4px">First</button>`:''}<button data-hrm="${i}">✕</button></div>`).join('')}</div>
+   <div class="phgrid">${(v.housePhotos||[]).map((f,i)=>`<div><img src="${esc(thumbUrl(f))}" loading="lazy" alt="">${i>0?`<button data-hfirst="${i}" style="left:4px;right:auto;top:auto;bottom:4px">First</button>`:''}<button data-hrm="${i}">✕</button></div>`).join('')}</div>
    ${assets?`<label class="upl" style="background:#1f8a83">+ Add house photos<input type="file" id="hPhotos" accept="image/*" multiple></label> <span class="note" id="hMsg"></span>`:''}</div>
   <div class="sec s-hall"><h4>Videos</h4>
    <p class="note" style="margin:0">Short clips play right in the Venue tab. Each video must be under 20 MB (about 30–60 seconds from a phone). Longer tours belong on YouTube — your YouTube link is below.</p>
-   ${(v.videos||[]).map((x,i)=>`<div class="vidrow"><video src="${esc(fileUrl(x.id))}#t=0.1" muted playsinline preload="metadata"></video><span>${esc(x.name||'Video')}</span>${i>0?`<button class="btn small" data-vidup="${i}">Up</button>`:''}<button class="btn small" data-vidrm="${i}">✕</button></div>`).join('')}
+   ${(v.videos||[]).map((x,i)=>`<div class="vidrow"><video src="${esc(fileUrl(x.id))}#t=0.1" muted playsinline preload="none"></video><span>${esc(x.name||'Video')}</span>${i>0?`<button class="btn small" data-vidup="${i}">Up</button>`:''}<button class="btn small" data-vidrm="${i}">✕</button></div>`).join('')}
    ${assets?`<label class="upl" style="background:#c2416b;margin-top:10px">+ Add videos<input type="file" id="vVideos" accept="video/mp4,video/quicktime,video/webm,video/*" multiple></label> <span class="note" id="vidMsg"></span>`:''}</div>
   <div class="sec s-stay"><h4>About</h4>
    <label class="field">Name<input id="v_title" value="${esc(v.title||'Sahvana Ranch')}"></label>
