@@ -1283,11 +1283,12 @@ function cleaning(){const P=defProp();const list=cleanings(TODAY,addDays(TODAY,6
    :`<div class="tempty">No cleanings in the next 60 days.</div>`}`}
 function parseVendors(txt){const K=[[/decor|flor(al|ist)|backdrop/i,'Decorator'],[/cater|food|chef|kitchen|dessert|cake|sweets|chaat/i,'Caterer'],[/photo|video|camera|drone|film/i,'Photographer / videographer'],[/\bdj\b|music|sound|band|dhol/i,'DJ'],[/bar(tender)?\b|liquor|drinks|bartending/i,'Bartender'],[/make ?up|\bmua\b|hair/i,'Makeup artist'],[/mehe?n?di|henna/i,'Mehendi artist'],[/priest|pandit|pujari|purohit|officiant/i,'Priest'],[/rental|tent|chair|table|linen|lighting|generator/i,'Rentals']];
   const out=[];let pend=null;
-  for(let raw of String(txt||'').split(/\r?\n/)){let l=raw.replace(/^[\s•*\-–—·>\d.)]+/,'').replace(/[*_~]/g,'').trim();if(!l){continue}
+  for(let raw of String(txt||'').split(/\r?\n/)){let l=raw.replace(/^[\s•*\-–—·>\d.)]+/,'').replace(/[*~]/g,'').replace(/(^|\s)_+|_+(\s|$)/g,'$1$2').trim();if(!l){continue}
     if(/^(hi|hello|hey|thanks|thank you|here (is|are)|please|ok|okay)\b/i.test(l)&&!/\d{3}|@/.test(l))continue;
     let type=null;for(const [re,t] of K)if(re.test(l)){type=t;break}
     let name=l.replace(/^[A-Za-z /&]{2,40}?\s*[:\-–—=]\s*/,m=>K.some(([re])=>re.test(m))?'':m).trim();
     if(type&&!name){pend=type;continue}
+    if(!type&&!pend&&out.length&&/\d{3}\D{0,3}\d{3}\D{0,2}\d{4}|@|insta|phone|contact|^no\s*[:.]/i.test(l)){out[out.length-1].name+=' · '+l.replace(/^(no|ph(one)?|contact)\s*[:.\-]\s*/i,'');continue}
     if(!type&&pend){type=pend}pend=null;
     if(!type&&!/\d{3}|@|\.com/i.test(l))continue;
     out.push({type:type||'Other',name:name||l,insured:false})}
@@ -1296,7 +1297,7 @@ function vendView(d){if(!d.hallOn&&!(d.vendors||[]).length)return'';const v=d.ve
   return`<div class="sec s-ven" id="venView"><h4><span class="dot" style="background:var(--hall)"></span>Vendors &amp; insurance${v.length?` · ${n} of ${v.length} insured`:''}</h4>
   ${v.map((x,i)=>`<label class="vr" style="cursor:pointer"><span>${esc(x.type||'Vendor')}</span><div>${esc(x.name||'—')}<br><span style="white-space:nowrap"><input type="checkbox" data-vins="${i}" ${x.insured?'checked':''}> <span class="note">${x.insured?'Insurance received':'Waiting on insurance'}</span></span></div></label>`).join('')}
   <label class="field" style="margin-top:${v.length?10:0}px">${v.length?'Got more? Paste them here':'Paste the vendor list from WhatsApp'}<textarea id="vqPaste" rows="5" placeholder="Decorator: Urvi Decor 972-555-0142&#10;Caterer - Bawarchi @bawarchi.dfw&#10;DJ: DJ Sai 469-555-0199"></textarea></label>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-vqadd="1">Add these vendors</button>${v.length?'<button class="btn small" data-vupd="1">Fix types / remove</button>':`<button class="btn small" data-askven="${esc(d.id)}">Ask guest</button>`}<span class="note" id="vqNote"></span></div></div>`}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-vqadd="1">Save these vendors</button>${v.length?'<button class="btn small" data-vupd="1">Fix types / remove</button>':`<button class="btn small" data-askven="${esc(d.id)}">Ask guest</button>`}<span class="note" id="vqNote"></span></div></div>`}
 function saveDraftNow(){const b=JSON.parse(JSON.stringify(draft));for(const k of Object.keys(b))if(k[0]==='_')delete b[k];return save('bookings',b)}
 function vendRows(){const v=draft.vendors||[];return v.map((x,i)=>`<div class="vend" data-vi="${i}">
   <label class="field">Type<select data-vk="type">${VTYPES.map(o=>`<option ${o===x.type?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
@@ -1621,7 +1622,7 @@ $('#modal').addEventListener('click',async e=>{
   }
   if(draft&&t.dataset.askven&&t.closest('#modal')){if(templatesFor(draft).some(x=>x.id==='vendors')){draft._bkind='t:vendors';delete draft._btext;refreshBMsg()}$('#bmsgSec')?.scrollIntoView({block:'start'});return}
   if(draft&&t.dataset.vqadd){const l=parseVendors($('#vqPaste').value);if(!l.length){$('#vqNote').textContent='Couldn’t find vendors in that text. Try one vendor per line.';return}
-    draft.vendors=(draft.vendors||[]).concat(l);saveDraftNow().then(()=>{toast(`Saved ${l.length} vendor${l.length>1?'s':''}`);drawView();setTimeout(()=>$('#venView')?.scrollIntoView({block:'start'}),50)}).catch(()=>{});return}
+    draft.vendors=(draft.vendors||[]).concat(l);saveDraftNow().then(()=>{toast(`Saved ${l.length} vendor${l.length>1?'s':''}`);drawView();setTimeout(()=>{$('#venView')?.scrollIntoView({block:'start'});const n=$('#vqNote');if(n){n.textContent=`✓ Saved ${l.length} vendor${l.length>1?'s':''}`;n.style.cssText='color:#1f8a55;font-weight:700'}},50)}).catch(()=>{});return}
   if(draft&&t.dataset.vupd){drawForm();setTimeout(()=>$('#venSec')?.scrollIntoView({block:'start'}),60);return}
   if(draft&&t.id==='vPasteOpen'){const bx=$('#vPasteBox');bx.style.display=bx.style.display==='none'?'':'none';if(bx.style.display==='')$('#vPaste').focus();return}
   if(draft&&t.id==='vPasteGo'){const list=parseVendors($('#vPaste').value);if(!list.length){$('#vPasteNote').textContent='Couldn’t find any vendors in that text. Try one vendor per line.';return}
