@@ -385,10 +385,10 @@ function gal(el,list,label){
   g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
   imgs.forEach((im,i)=>im.addEventListener('click',()=>openLb(list,i)));
 }
-let L=[],I=0;
-const show=()=>{$('#lbi').src=L[I];$('#lbc').textContent=`${I+1} / ${L.length}`;[1,-1,2].forEach(d=>{const im=new Image();im.src=L[(I+d+L.length)%L.length]})};
-function openLb(list,i){L=list;I=i;show();$('#lb').classList.add('on');$('#lbx').focus()}
-const close=()=>{$('#lb').classList.remove('on')};
+let L=[],I=0,LT=null,LA=null;
+const show=()=>{$('#lbi').src=L[I];$('#lbc').textContent=LT?LT[I]:`${I+1} / ${L.length}`;[1,-1,2].forEach(d=>{const im=new Image();im.src=L[(I+d+L.length)%L.length]})};
+function openLb(list,i,lt,la){L=list;I=i;LT=lt||null;LA=la||null;show();$('#lb').classList.add('on');$('#lbx').focus()}
+const close=()=>{$('#lb').classList.remove('on');if(LA&&AI>=0&&LA[I]!==AI)openAlb(LA[I],false)};
 const step=d=>{I=(I+d+L.length)%L.length;show()};
 $('#lb').addEventListener('click',e=>{const id=e.target.id;if(id==='lbp')step(-1);else if(id==='lbn')step(1);else if(id!=='lbi')close()});
 let sx=null;$('#lb').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
@@ -485,7 +485,10 @@ function openAlb(i,push=true){AI=i;const a=ALB[i];$('#alT').textContent=a.t;$('#
   if(push)history.pushState({alb:i},'','#album-'+a.k)}
 function closeAlb(){$('#alv').classList.remove('on');document.body.style.overflow='';AI=-1}
 $('#albums').addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(b)openAlb(+b.dataset.al)});
-$('#alG').addEventListener('click',e=>{const j=e.target.dataset.j;if(j!=null)openLb(ALB[AI].l,+j)});
+$('#alG').addEventListener('click',e=>{const j=e.target.dataset.j;if(j==null)return;
+  const n=ALB.length,ord=AI===0?ALB.map((_,k)=>k):[...Array(n-1)].map((_,k)=>1+((AI-1+k)%(n-1)));
+  const l=[],lt=[],la=[];ord.forEach(k=>ALB[k].l.forEach((u,x)=>{l.push(u);lt.push(`${ALB[k].t} · ${x+1} / ${ALB[k].l.length}`);la.push(k)}));
+  openLb(l,+j,lt,la)});
 $('#alNext').addEventListener('click',()=>openAlb(AI===0||AI===ALB.length-1?1:AI+1,false));
 $('#alBack').addEventListener('click',()=>{if(history.state&&history.state.alb!=null)history.back();else closeAlb()});
 addEventListener('popstate',()=>{if($('#alv').classList.contains('on'))closeAlb()});
