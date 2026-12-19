@@ -1368,7 +1368,7 @@ function closeLb(){$('#lb').classList.remove('on');$('#lbi').src=''}
   lb.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40&&lbList.length>1){lbI=(lbI+(dx<0?1:-1)+lbList.length)%lbList.length;lbShow()}});
   document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')closeLb();else if(e.key==='ArrowRight'){lbI=(lbI+1)%lbList.length;lbShow()}else if(e.key==='ArrowLeft'){lbI=(lbI-1+lbList.length)%lbList.length;lbShow()}});
 })();
-const VALB=[['ceremony','Wedding ceremonies'],['reception','Receptions'],['haldi','Haldi & mehendi'],['outdoor','Outdoor celebrations'],['party','Birthdays, showers & parties']];
+const VALB=[['venue','The venue'],['ceremony','Wedding ceremonies'],['reception','Receptions'],['haldi','Haldi & mehendi'],['outdoor','Outdoor celebrations'],['party','Birthdays, showers & parties']];
 function valbGroups(ph){const g=VALB.map(([k,t])=>({k,t,l:ph.filter(f=>String(f.name||'').toLowerCase().startsWith(k))})).filter(a=>a.l.length);
   const used=new Set(g.flatMap(a=>a.l));const rest=ph.filter(f=>!used.has(f));if(rest.length)g.push({k:'more',t:'More photos',l:rest});return g}
 function valbsHtml(ph){return`<div class="valbs">${valbGroups(ph).map(a=>`<button class="valb" data-valb="${a.k}"><span class="ph"><img src="${esc(thumbUrl(a.l[0]))}" alt="" loading="lazy"></span><b>${esc(a.t)}</b><span class="n">${a.l.length} photo${a.l.length==1?'':'s'}</span></button>`).join('')}</div>`}
