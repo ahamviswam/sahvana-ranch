@@ -254,6 +254,12 @@ footer{font-family:var(--serif);font-size:17px}
 .snav a{flex:none;padding:13px 10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-decoration:none}
 .snav a:hover{color:var(--ink)}
 @media(min-width:700px){.snav{justify-content:center;gap:18px}}
+.snav{flex-wrap:wrap;justify-content:center;gap:6px;padding:8px 10px;overflow:visible}
+.snav a{padding:6px 11px;font-size:12.5px;letter-spacing:.04em;text-transform:none;border:1px solid var(--line);border-radius:999px;color:var(--ink)}
+.snav a.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+[data-pane].off{display:none!important}
+main section:not(.off):last-of-type{border-bottom:0}
+
 .topnav{padding:16px 20px 12px;border-bottom:0}
 section[id]{scroll-margin-top:52px}
 @media(max-width:699px){
@@ -278,11 +284,11 @@ body{padding-bottom:76px}
 </head>
 <body>
 <div class="topnav"><a class="wm" href="#">Sahvana Ranch</a></div>
-<nav class="snav" aria-label="Page sections"><a href="#house">House</a><a href="#hall">Hall</a><a href="#photos">Photos</a><a href="#videos">Videos</a><a href="#avail">Dates</a><a href="#faq">FAQ</a></nav>
-<header class="cover">
+<nav class="snav" aria-label="Page sections"><a href="#top" data-tab="home">Home</a><a href="#house" data-tab="house">House</a><a href="#hall" data-tab="hall">Hall</a><a href="#photos" data-tab="photos">Photos</a><a href="#videos" data-tab="videos">Videos</a><a href="#avail" data-tab="dates">Dates</a><a href="#info" data-tab="info">Info</a></nav>
+<header class="cover" data-pane="home">
   <img src="/photos/ceremony-01.jpg" alt="Wedding ceremony set up in the Sahvana Ranch event hall" fetchpriority="high">
 </header>
-<div class="w ttl">
+<div class="w ttl" data-pane="home">
   <h1>Sahvana Ranch</h1>
   <span class="rule" aria-hidden="true"></span>
   <p class="loc1">Ranch house &amp; event hall · Gunter, Texas</p>
@@ -290,11 +296,11 @@ body{padding-bottom:76px}
   <p class="stats" style="margin-top:2px"><span>Event hall for 120–130 guests</span></p>
 </div>
 <main class="w">
-  <section id="top" style="padding-top:22px">
+  <section id="top" data-pane="home" style="padding-top:22px">
     <p class="about">Families and wedding parties stay together in our modern farmhouse and celebrate in the event hall just steps away. We're close to local towns and wineries.</p>
   </section>
 
-  <section id="house">
+  <section id="house" data-pane="house">
     <h2>The house</h2>
     <p class="sub">4 bedrooms · 3.5 baths · sleeps up to 15</p>
     <div class="hmos" id="hmos" role="button" tabindex="0" aria-label="See all house photos"></div><button class="allbtn" id="hAll">See all 26 photos</button>
@@ -304,21 +310,21 @@ body{padding-bottom:76px}
     <ul class="offers"><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M3 20.5c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M8 14V5a2 2 0 0 1 4 0M16 14V5a2 2 0 0 0-4 0M8 9h8"/></svg><span>Private saltwater pool</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 2 1.5 3 2.5 3-1-3 0-6 .5-8.5z"/></svg><span>Fire pit and Adirondack chairs</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-5a3 3 0 0 1 6 0v5"/></svg><span>Kids' play area with swing set and climbing dome</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6c3 3 3 9 0 12M18 6c-3 3-3 9 0 12"/></svg><span>Basketball hoop</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg><span>Fully equipped kitchen, coffee bar</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-.5 6a3.5 3.5 0 0 1-7 0zM12 12.5V20M8.5 21h7"/></svg><span>Wine bar</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7h14v14M3 7h18V4H3z"/><path d="M12 11c1 1.5 2.5 2.3 2.5 4.3a2.5 2.5 0 0 1-5 0c0-1.5 1-2.3 2.5-4.3z"/></svg><span>Cozy fireplace</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg><span>Two 65-inch TVs</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6.5h.01M11 6.5h.01"/></svg><span>Washer and dryer</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.2" r=".8"/></svg><span>Free Wi-Fi</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M5 8v12M19 8v12M5 13h6"/></svg><span>Office desk</span></li></ul>
   </section>
 
-  <section id="hall">
+  <section id="hall" data-pane="hall">
     <h2>The event hall</h2>
     <p class="sub">Our detached event hall hosts up to 120–130 guests. It's booked by the day, alongside your stay at the house.</p>
     <h3 style="margin-top:8px">What the hall includes</h3>
     <ul class="offers"><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v3M19 16v3"/><circle cx="8" cy="13.5" r=".8"/><circle cx="16" cy="13.5" r=".8"/></svg><span>Free on-site parking</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-8h10v8M7 13V4h10v9M7 17h10"/></svg><span>100 garden chairs</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8" rx="9" ry="3.5"/><path d="M12 11.5V21M8 21h8"/></svg><span>10 round tables (5 ft)</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18v5H3zM6 15V9l6-5 6 5v6"/></svg><span>16 × 12 stage</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10v10M19 10v10M7 6c0-1.5 2-2.5 5-2.5S17 4.5 17 6"/></svg><span>4 rectangle tables (6 ft)</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg><span>Air-conditioned</span></li></ul>
   </section>
 
-  <section id="photos">
+  <section id="photos" data-pane="photos">
     <span class="eyebrow">Gallery</span>
     <h2>Celebrations at the ranch</h2>
     <p class="sub">Real events hosted at Sahvana Ranch. Tap an album to see every photo.</p>
     <div class="albums" id="albums"></div>
   </section>
 
-  <section id="videos">
+  <section id="videos" data-pane="videos">
     <h2>Videos</h2>
     <p class="sub">Pick a type, then tap a video. Swipe or use the arrows for the next one.</p>
     <div class="vchips" id="vChips"><button class="on" data-vf="all">All</button><button data-vf="tour">House &amp; grounds</button><button data-vf="ceremony">Ceremonies</button><button data-vf="reception">Receptions</button><button data-vf="haldi">Haldi &amp; mehendi</button><button data-vf="party">Parties</button></div>
@@ -327,7 +333,7 @@ body{padding-bottom:76px}
   </section>
 
 
-  <section id="avail">
+  <section id="avail" data-pane="dates">
     <div class="two"><div>
       <h2>Check availability</h2>
       <p class="sub">Tap your check-in and check-out dates. Crossed-out nights are already booked.</p>
@@ -340,22 +346,22 @@ body{padding-bottom:76px}
     </div></div>
   </section>
 
-  <section id="info">
+  <section id="info" data-pane="info">
     <h2>Good to know</h2>
     <ul class="know" style="margin-top:14px"><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><div><b>Check-in 3 PM · Check-out 11 AM</b><span>The event hall is booked by the day, alongside your stay at the house.</span></div></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5 7.5 7.5 0 1 0 19 14.5z"/></svg><div><b>Quiet hours 10 PM – 8 AM</b><span>We're in a quiet countryside neighborhood.</span></div></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><div><b>Music indoors</b><span>No outdoor music, except a couple of hours for Haldi.</span></div></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/></svg><div><b>Bring your own vendors</b><span>Decor, catering, DJ and more. Each vendor adds Sahvana Ranch to their liability insurance.</span></div></li></ul>
   </section>
 
-  <section aria-labelledby="h-faq" id="faq">
+  <section aria-labelledby="h-faq" id="faq" data-pane="info">
     <h2 id="h-faq">Frequently asked questions</h2>
     <div class="faqs"><details class="faq"><summary>Can we bring our own caterer and vendors?</summary><p>Yes. We have an open vendor policy, so you can bring your own caterer, decorator, DJ and other vendors. Each vendor adds Sahvana Ranch to their liability insurance.</p></details><details class="faq"><summary>Is alcohol allowed?</summary><p>Yes. Alcohol is allowed when served by a licensed bartender.</p></details><details class="faq"><summary>How late can the music go?</summary><p>The DJ can play until 11:30 PM. After that, you're welcome to use our indoor speaker system.</p></details><details class="faq"><summary>When can decorators start setting up?</summary><p>We're flexible. It depends on when the previous guests check out, so just ask us about your dates.</p></details><details class="faq"><summary>Are fireworks allowed?</summary><p>No, fireworks are not allowed.</p></details><details class="faq"><summary>Is there a security deposit?</summary><p>Yes. The refundable deposit is returned within a week after your event.</p></details><details class="faq"><summary>I have another question.</summary><p>Message us on WhatsApp at +1 (469) 863-9192 and we'll be happy to help.</p></details></div>
   </section>
 
-  <section id="location">
+  <section id="location" data-pane="info">
     <h2>Where we are</h2>
     <div class="map"><p><b>752 JC Maples Rd, Gunter, TX</b><br><span style="color:var(--mut)">North Texas countryside · free on-site parking</span></p><a class="cta dark" href="https://www.google.com/maps/search/?api=1&query=752+JC+Maples+Rd%2C+Gunter%2C+TX+75058" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Get directions</a></div>
   </section>
 
-  <section>
+  <section data-pane="home">
     <h2>See more</h2>
     <div><a class="lrow" href="https://youtu.be/QftxhKoPUWo?si=AG-68LTmfsL-jEP6" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg><div><b>Video tour</b><span>Watch on YouTube</span></div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><a class="lrow" href="https://www.instagram.com/sahvana_ranch" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8"/></svg><div><b>Past events</b><span>@sahvana_ranch on Instagram</span></div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a><a class="lrow" href="https://www.airbnb.com/h/sahvanaranch" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/></svg><div><b>More house photos</b><span>See our Airbnb listing</span></div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></div>
   </section>
@@ -504,5 +510,13 @@ $('#hmos').addEventListener('click',()=>openAlb(0));$('#hAll').addEventListener(
 }
 </script>
 <script>document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.src||(im.dataset.retry|0)>=2)return;im.dataset.retry=(im.dataset.retry|0)+1;const u=im.src.replace(/([?&])r=\d+/,'').replace(/[?&]$/,'');setTimeout(()=>{im.src=u+(u.includes('?')?'&':'?')+'r='+Date.now()},1200*im.dataset.retry)},true);</script>
+<script>(()=>{const H={top:'home',house:'house',hall:'hall',photos:'photos',videos:'videos',avail:'dates',info:'info',faq:'info',location:'info'};
+const show=t=>{document.querySelectorAll('[data-pane]').forEach(el=>el.classList.toggle('off',el.dataset.pane!==t));
+ document.querySelectorAll('.snav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===t))};
+window.showTab=show;
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);
+ if(id===''){e.preventDefault();show('home');scrollTo(0,0);return}
+ if(H[id]){e.preventDefault();show(H[id]);if(id==='faq'||id==='location')document.getElementById(id).scrollIntoView();else scrollTo(0,0)}});
+const h=location.hash.slice(1);show(H[h]||(/^album-/.test(h)?'photos':'home'))})();</script>
 </body>
 </html>
