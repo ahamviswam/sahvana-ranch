@@ -284,7 +284,7 @@ body{padding-bottom:76px}
 </head>
 <body>
 <div class="topnav"><a class="wm" href="#">Sahvana Ranch</a></div>
-<nav class="snav" aria-label="Page sections"><a href="#top" data-tab="home">Home</a><a href="#house" data-tab="house">House</a><a href="#hall" data-tab="hall">Hall</a><a href="#photos" data-tab="photos">Photos</a><a href="#videos" data-tab="videos">Videos</a><a href="#avail" data-tab="dates">Dates</a><a href="#info" data-tab="info">Info</a></nav>
+<nav class="snav" aria-label="Page sections"><a href="#top" data-tab="home">Home</a><a href="#house" data-tab="house">House</a><a href="#hall" data-tab="hall">Venue</a><a href="#photos" data-tab="photos">Photos</a><a href="#videos" data-tab="videos">Videos</a><a href="#avail" data-tab="dates">Dates</a><a href="#info" data-tab="info">Info</a></nav>
 <header class="cover" data-pane="home">
   <img src="/photos/ceremony-01.jpg" alt="Wedding ceremony set up in the Sahvana Ranch event hall" fetchpriority="high">
 </header>
@@ -313,6 +313,7 @@ body{padding-bottom:76px}
   <section id="hall" data-pane="hall">
     <h2>The event hall</h2>
     <p class="sub">Our detached event hall hosts up to 120–130 guests. It's booked by the day, alongside your stay at the house.</p>
+    <div class="hmos" id="vmos" role="button" tabindex="0" aria-label="See all venue photos"></div><button class="allbtn" id="vAll">See all 10 venue photos</button>
     <h3 style="margin-top:8px">What the hall includes</h3>
     <ul class="offers"><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v3M19 16v3"/><circle cx="8" cy="13.5" r=".8"/><circle cx="16" cy="13.5" r=".8"/></svg><span>Free on-site parking</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-8h10v8M7 13V4h10v9M7 17h10"/></svg><span>100 garden chairs</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8" rx="9" ry="3.5"/><path d="M12 11.5V21M8 21h8"/></svg><span>10 round tables (5 ft)</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18v5H3zM6 15V9l6-5 6 5v6"/></svg><span>16 × 12 stage</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10v10M19 10v10M7 6c0-1.5 2-2.5 5-2.5S17 4.5 17 6"/></svg><span>4 rectangle tables (6 ft)</span></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg><span>Air-conditioned</span></li></ul>
   </section>
@@ -506,7 +507,10 @@ const bar=$('#bar');
 new IntersectionObserver(es=>{for(const e of es)bar.classList.toggle('hide',e.isIntersecting)},{threshold:.25}).observe($('#avail'));
 
 $('#hmos').innerHTML=(()=>{const c=HOUSE.find(u=>/-front\.jpg$/.test(u));return c?[c,...HOUSE.filter(u=>u!==c)]:HOUSE})().slice(0,5).map((u,i)=>`<img src="${TH(u)}" alt="" decoding="async">`).join('');
-$('#hmos').addEventListener('click',()=>openAlb(0));$('#hAll').addEventListener('click',()=>openAlb(0));
+$('#hmos').addEventListener('click',()=>openAlb(0));
+{const VP=['reception-01','ceremony-02','ceremony-03','party-04','reception-02','party-02','ceremony-01','reception-03','reception-08','ceremony-04'].map(n=>'/photos/'+n+'.jpg');
+ $('#vmos').innerHTML=VP.slice(0,5).map((u,i)=>`<img src="${TH(u)}" alt="Event hall photo ${i+1}" loading="lazy" decoding="async" data-vi="${i}">`).join('');
+ $('#vmos').addEventListener('click',e=>openLb(VP,+(e.target.dataset.vi||0)));$('#vAll').addEventListener('click',()=>openLb(VP,0))}$('#hAll').addEventListener('click',()=>openAlb(0));
 }
 </script>
 <script>document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.src||(im.dataset.retry|0)>=2)return;im.dataset.retry=(im.dataset.retry|0)+1;const u=im.src.replace(/([?&])r=\d+/,'').replace(/[?&]$/,'');setTimeout(()=>{im.src=u+(u.includes('?')?'&':'?')+'r='+Date.now()},1200*im.dataset.retry)},true);</script>
