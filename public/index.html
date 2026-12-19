@@ -1380,7 +1380,7 @@ function openValb(k){const {v}=venueProfile();const a=k==='house'?{t:'The house'
   el.classList.add('on');el.scrollTop=0;document.body.style.overflow='hidden'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-valb]');if(b&&!b.closest('#valv'))openValb(b.dataset.valb)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#valv')?.classList.contains('on')&&!$('#lb').classList.contains('on')){$('#valv').classList.remove('on');document.body.style.overflow=''}});
-let MT={name:'',ci:'',co:''};
+let MT={name:'',ci:'',co:'',sel:0};
 function mtFill(text){const v={name:MT.name.trim().split(/\s+/)[0]||'there',fullname:MT.name.trim()||'there',checkin:MT.ci?fmtWD(MT.ci):'{checkin}',checkout:MT.co?fmtWD(MT.co):'{checkout}'};
   return String(text||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m)}
 function messages(){const P=S.properties[0]||{};const T=Array.isArray(P.templates)&&P.templates.length?P.templates:DEFAULT_TEMPLATES;
@@ -1390,12 +1390,14 @@ function messages(){const P=S.properties[0]||{};const T=Array.isArray(P.template
     <label class="field">Check-in (optional)<input type="date" id="mt_ci" value="${esc(MT.ci)}"></label>
     <label class="field">Check-out (optional)<input type="date" id="mt_co" value="${esc(MT.co)}"></label>
   </div>
-  ${T.map((t,i)=>`<div class="card" style="margin-bottom:12px"><b style="font-size:16px">${esc(t.label||'Message')}</b>
+  <div class="mtabs" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px">${T.map((t,i)=>`<button class="mtab" data-mtab="${i}" style="border:1px solid ${i===(MT.sel<T.length?MT.sel:0)?'var(--ink)':'var(--line)'};background:${i===(MT.sel<T.length?MT.sel:0)?'var(--ink)':'transparent'};color:${i===(MT.sel<T.length?MT.sel:0)?'var(--bg)':'inherit'};border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer">${esc(t.label||'Message')}</button>`).join('')}</div>
+  ${T.map((t,i)=>`<div class="card mtcard" data-mc="${i}" style="margin-bottom:12px;${i===(MT.sel<T.length?MT.sel:0)?'':'display:none'}"><b style="font-size:16px">${esc(t.label||'Message')}</b>
     <textarea class="mt_txt" data-mi="${i}" rows="${Math.min(18,Math.max(5,String(t.text||'').split('\n').length+3))}" style="width:100%;margin:8px 0;font:inherit;font-size:14.5px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit">${esc(mtFill(t.text))}</textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small pri" data-mcopy="${i}">Copy</button><button class="btn small" data-mwa="${i}">WhatsApp</button><button class="btn small" data-msms="${i}">Text</button></div></div>`).join('')}`}
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='mt_name'||id==='mt_ci'||id==='mt_co'){MT[{mt_name:'name',mt_ci:'ci',mt_co:'co'}[id]]=e.target.value;
   const P=S.properties[0]||{};const T=Array.isArray(P.templates)&&P.templates.length?P.templates:DEFAULT_TEMPLATES;
   document.querySelectorAll('.mt_txt').forEach(x=>{x.value=mtFill(T[+x.dataset.mi].text)})}});
+document.addEventListener('click',e=>{const tb=e.target.closest('[data-mtab]');if(tb){MT.sel=+tb.dataset.mtab;document.querySelectorAll('.mtab').forEach(x=>{const on=x===tb;x.style.background=on?'var(--ink)':'transparent';x.style.color=on?'var(--bg)':'inherit';x.style.borderColor=on?'var(--ink)':'var(--line)'});document.querySelectorAll('.mtcard').forEach(c=>c.style.display=c.dataset.mc==tb.dataset.mtab?'':'none');return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mcopy],[data-mwa],[data-msms]');if(!b)return;
   const i=b.dataset.mcopy??b.dataset.mwa??b.dataset.msms;const txt=document.querySelector(`.mt_txt[data-mi="${i}"]`)?.value||'';
   if(b.dataset.mcopy!=null){copy(txt);return}
