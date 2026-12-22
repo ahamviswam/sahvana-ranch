@@ -1246,6 +1246,8 @@ let qdraft=null;
 function todoItems(){
   const out=[],bs=S.bookings.filter(b=>inFilter(b)&&counts(b)&&b.status!=='inquiry');
   for(const b of bs){const c=calc(b);
+    if(b.checkIn===TODAY&&!(b.msgLog||{})['t:checkin'])
+      out.push({k:'ci',d:'0000',c:'var(--owe)',t:`Send check-in details to ${b.guest||'guest'}`,s:`Checks in today · ${fmtD(b.checkIn)} – ${fmtD(b.checkOut)}`,btn:`<button class="btn small pri" data-cisend="${esc(b.id)}">Send</button>`});
     if(c.balance>0.5&&b.checkOut>=TODAY&&b.checkIn<=addDays(TODAY,14))
       out.push({k:'pay',d:b.checkIn,c:'var(--owe)',t:`${b.guest||'Guest'} owes ${money(c.balance)}`,s:b.checkIn<=TODAY?'Staying now':`Arrives ${dayWord(b.checkIn)} · ${fmtD(b.checkIn)}`,btn:`<button class="btn small" data-remind="${esc(b.id)}">Send reminder</button>`});
     if(c.dep>0&&!b.depositRefunded&&c.paid>0&&b.checkOut<=TODAY&&b.checkOut>=addDays(TODAY,-45))
@@ -1509,6 +1511,7 @@ $('#view').addEventListener('click',e=>{
   if(t.dataset.day){if(!needProp())openDay(t.dataset.day);return}
   if(t.dataset.tk){if(t.dataset.tk==='tours'){location.hash='tours';window.scrollTo(0,0);return}todayTab=t.dataset.tk;render();return}
   if(t.dataset.remind){openBooking(t.dataset.remind);if(draft){draft._bkind='reminder';delete draft._btext;refreshBMsg()}setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
+  if(t.dataset.cisend){const id=t.dataset.cisend;openBooking(id);if(draft&&templatesFor(draft).some(x=>x.id==='checkin')){draft._bkind='t:checkin';delete draft._btext;refreshBMsg()}setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.dataset.askven){const id=t.dataset.askven;openBooking(id);if(draft&&templatesFor(draft).some(x=>x.id==='vendors')){draft._bkind='t:vendors';delete draft._btext;refreshBMsg()}setTimeout(()=>$('#bmsgSec')?.scrollIntoView({block:'start'}),80);return}
   if(t.dataset.venadd){openBooking(t.dataset.venadd);setTimeout(()=>{const el=$('#venView')||$('#venSec');el?.scrollIntoView({block:'start'});($('#vqPaste')||$('#vPaste'))?.focus()},80);return}
   if(t.dataset.venopen){openBooking(t.dataset.venopen);setTimeout(()=>$('#venSec')?.scrollIntoView({block:'start'}),80);return}
