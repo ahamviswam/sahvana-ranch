@@ -1683,6 +1683,7 @@ $('#modal').addEventListener('click',async e=>{
       if(!draft.propertyId){toast('Add a property first');return}
       if(!draft.checkIn||!draft.checkOut||draft.checkOut<=draft.checkIn){toast('Check the dates');return}
       if(!String(draft.guest).trim()&&draft.status!=='blocked'){toast('Add the guest’s name');$('#f_guest')?.focus();return}
+      {const ov=draft.status==='cancelled'?[]:overlaps(draft);if(ov.length&&t.dataset.ovok!=='1'){t.dataset.ovok='1';t.textContent='Save anyway?';toast('⚠️ These dates overlap '+ov.map(x=>(x.guest||'a booking')+' ('+fmtD(x.checkIn)+'–'+fmtD(x.checkOut)+')').join(', ')+'. Tap Save again only if you are sure.');return}}
       draft.payments=(draft.payments||[]).filter(p=>+p.amount>0).map(p=>({date:p.date||TODAY,amount:+p.amount,method:p.method||'Other'}));
       for(const k of['rate','cleaning','otherFees','discount','taxPct','deposit','guests','hallRate','hallGuests'])draft[k]=+draft[k]||0;
       {const pv=$('#vPaste');if(pv&&pv.value.trim()){const l=parseVendors(pv.value);if(l.length)draft.vendors=(draft.vendors||[]).concat(l)}}
