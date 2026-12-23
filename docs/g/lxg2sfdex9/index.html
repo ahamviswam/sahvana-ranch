@@ -280,11 +280,36 @@ section[id]{scroll-margin-top:52px}
 .bar .cta{min-height:46px;padding:0 18px}
 body{padding-bottom:76px}
 @media(min-width:900px){body{padding-bottom:0}}
+
+/* tabs v2 */
+.snav a{display:flex;align-items:center;gap:6px}
+.snav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 4px}
+.tile{position:relative;display:block;aspect-ratio:4/3;border-radius:12px;overflow:hidden;text-decoration:none;color:#fff;background:#2b2620}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.62))}
+.tile b{position:absolute;left:12px;bottom:10px;z-index:1;font-size:15px;font-weight:700}
+.tile.cal{background:var(--gold,#b8955a);display:grid;place-items:center}
+.tile.cal::after{display:none}.tile.cal svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:1.6;margin-bottom:18px}
+.pvsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin:0 0 16px}
+.pvsw a{padding:6px 16px;border-radius:999px;font-size:13.5px;font-weight:600;text-decoration:none;color:var(--ink)}
+.pvsw a.on{background:var(--ink);color:var(--bg)}
+.nextb{display:flex;justify-content:center;padding:6px 0 26px}
+.nextb a{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none}
+@media(max-width:699px){
+ .snav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:30;flex-wrap:nowrap;justify-content:space-around;gap:0;padding:4px 2px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-bottom:0;background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+ .snav a{flex:1;flex-direction:column;gap:2px;border:0!important;border-radius:10px;padding:6px 0 4px;font-size:11px;font-weight:600;color:var(--mut);background:none!important}
+ .snav a.on{color:var(--ink)!important}
+ .snav a.on svg{stroke:var(--gold,#b8955a)}
+ .snav svg{width:22px;height:22px}
+ .bar{bottom:calc(58px + env(safe-area-inset-bottom))}
+ body{padding-bottom:150px!important}
+}
 </style>
 </head>
 <body>
 <div class="topnav"><a class="wm" href="#">Sahvana Ranch</a></div>
-<nav class="snav" aria-label="Page sections"><a href="#top" data-tab="home">Home</a><a href="#house" data-tab="house">House</a><a href="#hall" data-tab="hall">Venue</a><a href="#photos" data-tab="photos">Photos</a><a href="#videos" data-tab="videos">Videos</a><a href="#avail" data-tab="dates">Dates</a><a href="#info" data-tab="info">Info</a></nav>
+<nav class="snav" aria-label="Page sections"><a href="#top" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a href="#venue" data-tab="hall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 12 4l10 16z"/><path d="M12 4v16"/><path d="M8.5 20 12 14l3.5 6"/></svg><span>Venue</span></a><a href="#house" data-tab="house"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V10l8-6 8 6v11z"/><path d="M10 21v-5h4v5"/></svg><span>House</span></a><a href="#photos" data-tab="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 8"/></svg><span>Photos</span></a><a href="#dates" data-tab="dates"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Dates</span></a></nav>
 <header class="cover" data-pane="home">
   <img src="/photos/ceremony-01.jpg" alt="Wedding ceremony set up in the Sahvana Ranch event hall" fetchpriority="high">
 </header>
@@ -298,7 +323,13 @@ body{padding-bottom:76px}
 <main class="w">
   <section id="top" data-pane="home" style="padding-top:22px">
     <p class="about">Families and wedding parties stay together in our modern farmhouse and celebrate in the event hall just steps away. We're close to local towns and wineries.</p>
-  </section>
+  <div class="tiles">
+      <a href="#venue" class="tile"><img src="/photos/t/venue-04.jpg" alt=""><b>See the venue</b></a>
+      <a href="#house" class="tile"><img src="/photos/t/house-01-front.jpg" alt=""><b>See the house</b></a>
+      <a href="#photos" class="tile"><img src="/photos/t/haldi-01.jpg" alt=""><b>Photos &amp; videos</b></a>
+      <a href="#dates" class="tile cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Check dates</b></a>
+    </div>
+</section>
 
   <section id="house" data-pane="house">
     <h2>The house</h2>
@@ -319,13 +350,14 @@ body{padding-bottom:76px}
   </section>
 
   <section id="photos" data-pane="photos">
+    <div class="pvsw"><a href="#photos" class="on">Photos</a><a href="#videos">Videos</a></div>
     <span class="eyebrow">Gallery</span>
     <h2>Celebrations at the ranch</h2>
     <p class="sub">Real events hosted at Sahvana Ranch. Tap an album to see every photo.</p>
     <div class="albums" id="albums"></div>
   </section>
 
-  <section id="videos" data-pane="videos">
+  <section id="videos" data-pane="photos">
     <h2>Videos</h2>
     <p class="sub">Pick a type, then tap a video. Swipe or use the arrows for the next one.</p>
     <div class="vchips" id="vChips"><button class="on" data-vf="all">All</button><button data-vf="tour">House &amp; grounds</button><button data-vf="ceremony">Ceremonies</button><button data-vf="reception">Receptions</button><button data-vf="haldi">Haldi &amp; mehendi</button><button data-vf="party">Parties</button></div>
@@ -347,17 +379,17 @@ body{padding-bottom:76px}
     </div></div>
   </section>
 
-  <section id="info" data-pane="info">
+  <section id="info" data-pane="home">
     <h2>Good to know</h2>
     <ul class="know" style="margin-top:14px"><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><div><b>Check-in 3 PM · Check-out 11 AM</b><span>The event hall is booked by the day, alongside your stay at the house.</span></div></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5 7.5 7.5 0 1 0 19 14.5z"/></svg><div><b>Quiet hours 10 PM – 8 AM</b><span>We're in a quiet countryside neighborhood.</span></div></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><div><b>Music indoors</b><span>No outdoor music, except a couple of hours for Haldi.</span></div></li><li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/></svg><div><b>Bring your own vendors</b><span>Decor, catering, DJ and more. Each vendor adds Sahvana Ranch to their liability insurance.</span></div></li></ul>
   </section>
 
-  <section aria-labelledby="h-faq" id="faq" data-pane="info">
+  <section aria-labelledby="h-faq" id="faq" data-pane="home">
     <h2 id="h-faq">Frequently asked questions</h2>
     <div class="faqs"><details class="faq"><summary>Can we bring our own caterer and vendors?</summary><p>Yes. We have an open vendor policy, so you can bring your own caterer, decorator, DJ and other vendors. Each vendor adds Sahvana Ranch to their liability insurance.</p></details><details class="faq"><summary>Is alcohol allowed?</summary><p>Yes. Alcohol is allowed when served by a licensed bartender.</p></details><details class="faq"><summary>How late can the music go?</summary><p>The DJ can play until 11:30 PM. After that, you're welcome to use our indoor speaker system.</p></details><details class="faq"><summary>When can decorators start setting up?</summary><p>We're flexible. It depends on when the previous guests check out, so just ask us about your dates.</p></details><details class="faq"><summary>Are fireworks allowed?</summary><p>No, fireworks are not allowed.</p></details><details class="faq"><summary>Is there a security deposit?</summary><p>Yes. The refundable deposit is returned within a week after your event.</p></details><details class="faq"><summary>I have another question.</summary><p>Message us on WhatsApp at +1 (469) 863-9192 and we'll be happy to help.</p></details></div>
   </section>
 
-  <section id="location" data-pane="info">
+  <section id="location" data-pane="home">
     <h2>Where we are</h2>
     <div class="map"><p><b>752 JC Maples Rd, Gunter, TX</b><br><span style="color:var(--mut)">North Texas countryside · free on-site parking</span></p><a class="cta dark" href="https://www.google.com/maps/search/?api=1&query=752+JC+Maples+Rd%2C+Gunter%2C+TX+75058" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Get directions</a></div>
   </section>
@@ -498,7 +530,7 @@ $('#alG').addEventListener('click',e=>{const j=e.target.dataset.j;if(j==null)ret
   openLb(l,+j,lt,la)});
 $('#alNext').addEventListener('click',()=>openAlb(AI===0||AI===ALB.length-1?1:AI+1,false));
 $('#alBack').addEventListener('click',()=>{if(history.state&&history.state.alb!=null)history.back();else closeAlb()});
-addEventListener('popstate',()=>{if($('#alv').classList.contains('on'))closeAlb()});
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#alv').classList.contains('on')&&!$('#lb').classList.contains('on'))$('#alBack').click()});
 {const m=location.hash.match(/^#album-(\w+)/);if(m){const i=ALB.findIndex(a=>a.k===m[1]);if(i>=0)openAlb(i,false)}}
 $('#barGo').addEventListener('click',e=>{e.preventDefault();if($('#barGo').dataset.msg){$('#avGo').click();window.open($('#avGo').href,'_blank','noopener')}else $('#avail').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -514,13 +546,45 @@ $('#hmos').addEventListener('click',()=>openAlb(0));
 }
 </script>
 <script>document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.src||(im.dataset.retry|0)>=2)return;im.dataset.retry=(im.dataset.retry|0)+1;const u=im.src.replace(/([?&])r=\d+/,'').replace(/[?&]$/,'');setTimeout(()=>{im.src=u+(u.includes('?')?'&':'?')+'r='+Date.now()},1200*im.dataset.retry)},true);</script>
-<script>(()=>{const H={top:'home',house:'house',hall:'hall',photos:'photos',videos:'videos',avail:'dates',info:'info',faq:'info',location:'info'};
-const show=t=>{document.querySelectorAll('[data-pane]').forEach(el=>el.classList.toggle('off',el.dataset.pane!==t));
- document.querySelectorAll('.snav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===t))};
-window.showTab=show;
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);
- if(id===''){e.preventDefault();show('home');scrollTo(0,0);return}
- if(H[id]){e.preventDefault();show(H[id]);if(id==='faq'||id==='location')document.getElementById(id).scrollIntoView();else scrollTo(0,0)}});
-const h=location.hash.slice(1);show(H[h]||(/^album-/.test(h)?'photos':'home'))})();</script>
+<script>(()=>{
+const ORD=['home','hall','house','photos','dates'],HASH={home:'',hall:'venue',house:'house',photos:'photos',dates:'dates'};
+const H={top:'home',venue:'hall',hall:'hall',house:'house',photos:'photos',videos:'photos',dates:'dates',avail:'dates',info:'home',faq:'home',location:'home'};
+const SUB={videos:1,info:1,faq:1,location:1};
+let cur=null;
+const show=(t,push)=>{if(!ORD.includes(t))t='home';const same=t===cur;cur=t;
+ document.querySelectorAll('[data-pane]').forEach(el=>el.classList.toggle('off',el.dataset.pane!==t));
+ document.querySelectorAll('.snav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===t));
+ if(push&&!same)history.pushState({tab:t},'',HASH[t]?'#'+HASH[t]:location.pathname+location.search);
+ if(!same)scrollTo(0,0)};
+window.showTab=t=>show(t,true);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||a.closest('#lb,#vlb,#alv'))return;const id=a.getAttribute('href').slice(1);
+ if(id===''){e.preventDefault();show('home',true);return}
+ if(H[id]){e.preventDefault();show(H[id],true);if(SUB[id])requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'}))}});
+/* Next buttons */
+const NX={home:['hall','See the venue'],hall:['house','See the house'],house:['photos','Photos & videos'],photos:['dates','Check dates']};
+ORD.forEach(t=>{const els=[...document.querySelectorAll(`main [data-pane="${t}"], body > section[data-pane="${t}"]`)].filter(x=>x.tagName==='SECTION');const last=els[els.length-1];if(!last)return;
+ const d=document.createElement('div');d.className='nextb';
+ if(NX[t])d.innerHTML=`<a href="#${HASH[NX[t][0]]||'top'}">Next: ${NX[t][1]} <span aria-hidden="true">→</span></a>`;
+ else d.innerHTML=`<a href="#top">Back to Home <span aria-hidden="true">↺</span></a>`;
+ last.appendChild(d)});
+/* Back button: overlays first, then tabs */
+const OV=['lb','vlb'];
+OV.forEach(id=>{const el=document.getElementById(id);if(!el)return;let was=false;
+ new MutationObserver(()=>{const on=el.classList.contains('on');if(on&&!was)history.pushState({ov:id,tab:cur},'');
+  if(!on&&was&&history.state&&history.state.ov===id)history.back();was=on}).observe(el,{attributes:true,attributeFilter:['class']})});
+const q=x=>document.querySelector(x);
+addEventListener('popstate',e=>{
+ if(q('#lb')?.classList.contains('on')){q('#lbx')?.click();return}
+ if(q('#vlb')?.classList.contains('on')){q('#vlx')?.click();return}
+ if(q('#alv')?.classList.contains('on')){closeAlb();return}
+ const st=e.state||{};const h=location.hash.slice(1);show(st.tab||H[h]||'home',false)});
+/* Swipe between tabs */
+let sx=0,sy=0,ok=false;
+const inScroller=n=>{for(;n&&n!==document.body;n=n.parentElement){const cs=getComputedStyle(n);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&n.scrollWidth>n.clientWidth+4)return true}return false};
+document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=!document.querySelector('#lb.on,#vlb.on,#alv.on')&&!inScroller(e.target)&&!e.target.closest('.snav,.bar,#avGrid,.hmos,.vmos')},{passive:true});
+document.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.5)return;
+ const i=ORD.indexOf(cur)+(dx<0?1:-1);if(i>=0&&i<ORD.length)show(ORD[i],true)},{passive:true});
+const h=location.hash.slice(1);const t0=H[h]||(/^album-/.test(h)?'photos':'home');history.replaceState({tab:t0},'');show(t0,false);
+if(SUB[h])requestAnimationFrame(()=>document.getElementById(h)?.scrollIntoView())})();</script>
 </body>
 </html>
