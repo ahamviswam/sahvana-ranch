@@ -314,6 +314,11 @@ body{padding-bottom:76px}
  .wafab{display:grid;place-items:center;position:fixed;right:14px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:29;width:50px;height:50px;border-radius:50%;background:#25d366;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22)}
  .wafab svg{width:26px;height:26px;fill:#fff}
 }
+
+.tile.cal2 .calbadge{position:absolute;top:10px;right:10px;z-index:1;width:52px;border-radius:9px;overflow:hidden;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);text-align:center}
+.tile.cal2 .calbadge i{display:block;background:#c0392b;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:3px 0}
+.tile.cal2 .calbadge em{display:block;color:#1d1b18;font-style:normal;font-size:22px;font-weight:800;line-height:1;padding:5px 0 6px}
+.tile b small{display:block;font-size:12px;font-weight:600;opacity:.92;margin-top:1px}
 </style>
 </head>
 <body>
@@ -336,7 +341,7 @@ body{padding-bottom:76px}
       <a href="#venue" class="tile"><img src="/photos/t/venue-04.jpg" alt=""><b>See the venue</b></a>
       <a href="#house" class="tile"><img src="/photos/t/house-01-front.jpg" alt=""><b>See the house</b></a>
       <a href="#photos" class="tile"><img src="/photos/t/haldi-01.jpg" alt=""><b>Photos &amp; videos</b></a>
-      <a href="#dates" class="tile cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Check dates</b></a>
+      <a href="#dates" class="tile cal2"><img src="/photos/t/house-07-aerial-wide.jpg" alt=""><span class="calbadge"><i id="cbM">DATES</i><em id="cbD">✓</em></span><b>Check dates<small id="cbS">See open dates</small></b></a>
     </div>
 </section>
 
@@ -596,5 +601,13 @@ document.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[
  const i=ORD.indexOf(cur)+(dx<0?1:-1);if(i>=0&&i<ORD.length)show(ORD[i],true)},{passive:true});
 const h=location.hash.slice(1);const t0=H[h]||(/^album-/.test(h)?'photos':'home');history.replaceState({tab:t0},'');show(t0,false);
 if(SUB[h])requestAnimationFrame(()=>document.getElementById(h)?.scrollIntoView())})();</script>
+<script>fetch('/availability.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;
+ const pad=n=>String(n).padStart(2,'0'),iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
+ const busy=k=>(d.booked||[]).some(([a,b])=>k>=a&&k<b);let t=new Date();t.setHours(12);
+ for(let i=0;i<400;i++){const k=iso(t);if(!busy(k)){
+   document.getElementById('cbM').textContent=t.toLocaleDateString('en-US',{month:'short'}).toUpperCase();
+   document.getElementById('cbD').textContent=t.getDate();
+   document.getElementById('cbS').textContent='Next open: '+t.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});return}
+  t.setDate(t.getDate()+1)}}).catch(()=>{});</script>
 </body>
 </html>
