@@ -709,10 +709,11 @@ function bookings(){
 }
 
 /* ---------- tours ---------- */
+const tUp=t=>t.date>=TODAY&&(t.status||'scheduled')==='scheduled';
 function tours(){
-  const list=S.tours.filter(t=>(filterProp==='all'||t.propertyId===filterProp)&&(tourWhen==='all'||(tourWhen==='upcoming'?t.date>=TODAY:t.date<TODAY)))
+  const list=S.tours.filter(t=>(filterProp==='all'||t.propertyId===filterProp)&&(tourWhen==='all'||(tourWhen==='upcoming'?tUp(t):!tUp(t))))
     .sort((a,b)=>tourWhen==='past'?(b.date+b.time).localeCompare(a.date+a.time):(a.date+a.time).localeCompare(b.date+b.time));
-  if(isPhone()){const base=S.tours.filter(t=>filterProp==='all'||t.propertyId===filterProp);const nU=base.filter(t=>t.date>=TODAY).length,nP=base.filter(t=>t.date<TODAY).length;
+  if(isPhone()){const base=S.tours.filter(t=>filterProp==='all'||t.propertyId===filterProp);const nU=base.filter(tUp).length,nP=base.filter(t=>!tUp(t)).length;
     return`${propChips()}<div class="bar" style="margin-top:4px"><h2 style="margin:0;font-size:26px">Tours</h2></div>
    <div class="chips" style="margin:8px 0 14px"><button class="chip ${tourWhen!=='past'?'on':''}" data-tw="upcoming">Upcoming · ${nU}</button><button class="chip ${tourWhen==='past'?'on':''}" data-tw="past">Past · ${nP}</button></div>
    ${tourWhen==='past'&&nP?`<p class="note" style="margin:-4px 0 12px">Newest first. Tap “Follow up” to send a ready-made thank-you by text or WhatsApp.</p>`:''}
